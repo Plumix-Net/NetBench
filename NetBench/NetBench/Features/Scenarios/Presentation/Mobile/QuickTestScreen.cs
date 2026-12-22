@@ -162,7 +162,7 @@ internal sealed class QuickTestScreenState : State, IDisposable
             controller: _controller,
             autofocus: true,
             keyboardType: TextInputType.Url,
-            textInputAction: TextInputActionType.Go,
+            textInputAction: TextInputAction.Go,
             autocorrect: false,
             enableSuggestions: false,
             onSubmitted: value => _ = StartRunAsync(Context),

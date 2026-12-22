@@ -53,9 +53,8 @@ internal sealed class GlyphPainter : CustomPainter
         _color = color;
     }
 
-    public override void Paint(PaintingContext context, Size size)
+    public override void Paint(Canvas canvas, Size size)
     {
-        var canvas = context.Canvas;
         var fill = new Paint { Color = _color };
         var w = size.Width;
         var h = size.Height;

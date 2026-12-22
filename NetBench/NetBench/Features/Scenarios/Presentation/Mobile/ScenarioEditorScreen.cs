@@ -234,7 +234,7 @@ internal sealed class ScenarioEditorScreenState : State<ScenarioEditorScreen>, I
         return new TextField(
             controller: controller,
             keyboardType: mono ? TextInputType.Url : TextInputType.Text,
-            textInputAction: TextInputActionType.Next,
+            textInputAction: TextInputAction.Next,
             autocorrect: !mono,
             enableSuggestions: !mono,
             style: style,

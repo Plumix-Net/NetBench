@@ -40,7 +40,7 @@ internal sealed class SparklinePainter : CustomPainter
         _fill = fill;
     }
 
-    public override void Paint(PaintingContext context, Size size)
+    public override void Paint(Canvas canvas, Size size)
     {
         if (_values.Count < 2 || size.Width <= 0 || size.Height <= 0)
             return;
@@ -77,8 +77,8 @@ internal sealed class SparklinePainter : CustomPainter
 
         area.LineTo(size.Width, size.Height);
         area.Close();
-        context.Canvas.DrawPath(area, new Paint { Color = _fill });
-        context.Canvas.DrawPath(line, new Paint
+        canvas.DrawPath(area, new Paint { Color = _fill });
+        canvas.DrawPath(line, new Paint
         {
             Color = _stroke,
             Style = PaintingStyle.Stroke,
