@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Media;
+using NetBench.Features.Report.Domain;
 using NetBench.Localization;
 
 namespace NetBench.Desktop.Controls;

@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NetBench.Desktop.Controls;
 using NetBench.Desktop.Services;
 using NetBench.Features.Report.Data;
 using NetBench.Features.Report.Domain;
@@ -121,8 +120,8 @@ public sealed partial class ReportViewModel : ObservableObject
             : Strings.Instance.Root.Report.AllFailed;
         LatencyRows = ReportFormatting.LatencyRows(s);
         StatusRows = ReportFormatting.StatusRows(report.StatusCodes);
-        LatencyTimeline = ReportFormatting.LatencyTimeline(report);
-        RpsTimeline = ReportFormatting.RpsTimeline(report);
+        LatencyTimeline = [.. ReportFormatting.LatencyTimeline(report)];
+        RpsTimeline = [.. ReportFormatting.RpsTimeline(report)];
 
         ResetComparison();
     }
@@ -207,8 +206,8 @@ public sealed partial class ReportViewModel : ObservableObject
             : outcome;
         Metrics = new MetricsTable(run, MetricsRow.Of(OtherLabel, other.Summary), MetricsRow.Difference(comparison));
         Conditions = ComparisonText.Conditions(comparison);
-        OtherLatencyTimeline = ReportFormatting.LatencyTimeline(other);
-        OtherRpsTimeline = ReportFormatting.RpsTimeline(other);
+        OtherLatencyTimeline = [.. ReportFormatting.LatencyTimeline(other)];
+        OtherRpsTimeline = [.. ReportFormatting.RpsTimeline(other)];
     }
 
     // ---- Команды ----

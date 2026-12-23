@@ -2,13 +2,13 @@ NetBench is an HTTP load-testing tool for developers who want a quick, honest an
 
 Enter a URL, choose how many virtual users to simulate and for how long, and start the run. NetBench shows live metrics while the test is running:
 
-• Requests per second with a live throughput chart
-• p95 latency, updated four times per second
-• Error rate and HTTP status code breakdown
+• p95 latency with a live chart, updated four times per second
+• Requests per second and the total number of requests
+• Error rate
 
-When the run finishes you get a full report: average and total requests, latency percentiles (min, p50, mean, p95, p99, max) and status codes. Share it as a text summary, an HTML report, a CSV table or JSON data.
+When the run finishes you get a full report: total requests, requests per second, errors, p50, p95 and p99 latency, and status codes. Mark a run as the baseline, and NetBench tells you what got worse in the next ones. Share a report as a text summary, an HTML report, a CSV table or JSON data.
 
-Save frequent targets as scenarios with their own method, users and duration, and keep a history of recent runs on the home screen.
+Save frequent targets as scenarios with their own method, headers, body, users and duration. Each one keeps its recent runs. “Check” sends a single request first, without load.
 
 Built for testing your own services:
 • Runs from a phone are limited to 50 virtual users and 5 minutes

@@ -1,7 +1,6 @@
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NetBench.Desktop.Controls;
 using NetBench.Features.TestRun.Data;
 using NetBench.Features.Scenarios.Domain;
 using NetBench.Features.TestRun.Domain;
@@ -71,8 +70,8 @@ public partial class TestRunViewModel : ObservableObject, IGuardedPage, IAsyncDi
             RunComparison.Difference(scenario, baseline.Scenario) == ConditionDifference.None)
         {
             Baseline = baseline;
-            BaselineRpsPoints = ReportFormatting.RpsTimeline(baseline);
-            BaselineP95Points = ReportFormatting.LatencyTimeline(baseline);
+            BaselineRpsPoints = [.. ReportFormatting.RpsTimeline(baseline)];
+            BaselineP95Points = [.. ReportFormatting.LatencyTimeline(baseline)];
         }
 
         _metrics = Table(new TestRunStats());

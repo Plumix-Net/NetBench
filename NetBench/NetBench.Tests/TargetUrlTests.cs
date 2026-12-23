@@ -69,4 +69,24 @@ public class TargetUrlTests
         Assert.False(TargetUrl.TryNormalize(input, out var url));
         Assert.Null(url);
     }
+
+    [Theory]
+    [InlineData("api.example.com/health", TargetProblem.None)]
+    [InlineData("http://localhost:8080", TargetProblem.None)]
+    [InlineData(null, TargetProblem.Empty)]
+    [InlineData("   ", TargetProblem.Empty)]
+    [InlineData("http://", TargetProblem.NoHost)]
+    [InlineData("HTTPS:///", TargetProblem.NoHost)]
+    [InlineData("ftp://example.com", TargetProblem.UnsupportedScheme)]
+    [InlineData("two words", TargetProblem.Invalid)]
+    [InlineData("http://two words", TargetProblem.Invalid)]
+    public void ExplainsWhyTheAddressIsRejected(string? input, TargetProblem expected) =>
+        Assert.Equal(expected, TargetUrl.FindProblem(input));
+
+    [Theory]
+    [InlineData("https://api.shop.dev/health/", "api.shop.dev/health")]
+    [InlineData("http://192.168.1.10:8080", "192.168.1.10:8080")]
+    [InlineData("not an address", "not an address")]
+    public void ShortNameDropsTheScheme(string target, string expected) =>
+        Assert.Equal(expected, TargetUrl.ShortName(target));
 }

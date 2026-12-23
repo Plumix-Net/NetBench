@@ -79,4 +79,24 @@ public class InMemoryReportStoreTests
         Assert.Equal(InMemoryReportStore.HistoryLimit.ToString(), history[0].Scenario.Name);
         Assert.Equal("1", history[^1].Scenario.Name);
     }
+
+    [Fact]
+    public void RemoveForgetsEveryRunOfTheScenarioOnly()
+    {
+        var store = new InMemoryReportStore();
+        var gone = new LoadScenario { Name = "gone" };
+        var kept = new LoadScenario { Name = "kept" };
+        store.Save(Report(gone, DateTime.UtcNow.AddMinutes(-3)));
+        store.Save(Report(kept, DateTime.UtcNow.AddMinutes(-2)));
+        store.Save(Report(gone, DateTime.UtcNow.AddMinutes(-1)));
+        var changed = 0;
+        store.Changed += () => changed++;
+
+        store.Remove(gone.Id);
+        store.Remove(gone.Id);
+
+        Assert.Equal("kept", Assert.Single(store.GetHistory()).Scenario.Name);
+        Assert.Null(store.GetLatest(gone.Id));
+        Assert.Equal(1, changed);
+    }
 }

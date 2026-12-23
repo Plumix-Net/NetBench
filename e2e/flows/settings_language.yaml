@@ -16,11 +16,11 @@ tags: [settings]
 - tapOn:
     text: Назад
     retryTapIfNoChange: true
-- assertVisible: Быстрый тест
-- assertVisible: Дежурный мониторинг
+- assertVisible: Новый тест
+- assertVisible: Проверить
 # Выбор переживает перезапуск
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: Быстрый тест
+    visible: Новый тест
     timeout: 30000

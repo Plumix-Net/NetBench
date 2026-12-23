@@ -8,6 +8,9 @@ public interface IReportStore
 
     void Save(TestRunReport report);
 
+    /// <summary>Забыть все прогоны сценария — например, вместе с ним самим.</summary>
+    void Remove(Guid scenarioId);
+
     /// <summary>Последний отчёт сценария или null, если сценарий ещё не запускали.</summary>
     TestRunReport? GetLatest(Guid scenarioId);
 

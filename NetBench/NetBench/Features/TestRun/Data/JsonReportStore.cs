@@ -46,6 +46,12 @@ public sealed class JsonReportStore : IReportStore
         Persist(_memory.GetHistory());
     }
 
+    public void Remove(Guid scenarioId)
+    {
+        _memory.Remove(scenarioId);
+        Persist(_memory.GetHistory());
+    }
+
     public TestRunReport? GetLatest(Guid scenarioId) => _memory.GetLatest(scenarioId);
 
     public IReadOnlyList<TestRunReport> GetAll() => _memory.GetAll();

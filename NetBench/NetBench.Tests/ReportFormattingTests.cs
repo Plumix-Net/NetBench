@@ -1,4 +1,4 @@
-using NetBench.Features.Report.Presentation.Desktop;
+using NetBench.Features.Report.Data;
 using NetBench.Features.Scenarios.Domain;
 using NetBench.Features.TestRun.Domain;
 using NetBench.Features.TestRun.Presentation.Desktop;

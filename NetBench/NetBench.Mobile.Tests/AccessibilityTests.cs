@@ -1,6 +1,4 @@
 using Avalonia.Headless.XUnit;
-using NetBench.Features.Scenarios.Data;
-using NetBench.Features.Scenarios.Domain;
 using NetBench.Features.Settings.Domain;
 using NetBench.Localization;
 using NetBench.Mobile.Tests.Infrastructure;
@@ -23,24 +21,27 @@ public sealed class AccessibilityTests
         using var target = new LocalTarget();
         using var app = new MobileHarness(new AppSettings { OwnTargetsConfirmed = true });
 
-        app.OpenQuickTest(target.Url);
-        AssertTappablesNamed(app, "quick test");
-        app.Tap(En.Mobile.Run);
-        await app.WaitForMonitorAsync();
-        AssertTappablesNamed(app, "monitor");
+        app.OpenNewTest(target.Url);
+        AssertTappablesNamed(app, "new test");
+        app.Tap(En.Common.Run);
+        await app.WaitForRunAsync();
+        AssertTappablesNamed(app, "run");
         await app.StopRunAsync();
         AssertTappablesNamed(app, "result");
-        app.Tap(En.Mobile.Back);
+        app.Tap(En.Mobile.More);
+        AssertTappablesNamed(app, "menu");
+        app.Tap(En.Bench.SaveAsScenario);
+        AssertTappablesNamed(app, "save dialog");
+        app.Tap(En.Common.Cancel);
 
-        app.Tap(En.Scenarios.New);
+        app.Tap(En.Mobile.Change);
         AssertTappablesNamed(app, "editor");
-        // Поля находятся по своим подписям — значит, TalkBack их и прочтёт
-        app.Tap(En.Scenarios.Editor.Name);
-        app.Type("Checkout");
-        app.Tap(En.Mobile.TargetUrl);
-        app.Type("api.example.com");
-        app.Tap(En.Common.Save);
-        await app.PumpUntilAsync(() => app.HasLabel("Checkout"), "the new card appears");
+        app.Tap(app.Nodes().First(node => node.Label.Contains(En.Bench.HeadersAndBody, StringComparison.Ordinal)));
+        app.Tap(En.Bench.AddHeader);
+        AssertTappablesNamed(app, "headers");
+        app.Tap(En.Common.Cancel);
+        app.Tap(En.Common.Cancel);
+        app.Tap(En.Mobile.Back);
         AssertTappablesNamed(app, "home");
 
         app.Tap(En.Settings.OpenSettings);
@@ -53,11 +54,11 @@ public sealed class AccessibilityTests
     public void ScreenTitlesAndSections_AreHeadings()
     {
         using var app = new MobileHarness();
-        Assert.True(app.GetByLabel(En.App.Title).Flags.HasFlag(SemanticsFlags.IsHeader));
+        Assert.True(app.GetByLabel(En.Bench.NewTest).Flags.HasFlag(SemanticsFlags.IsHeader));
 
         app.Tap(En.Settings.OpenSettings);
         Assert.True(app.GetByLabel(En.Settings.Title).Flags.HasFlag(SemanticsFlags.IsHeader));
-        Assert.True(app.GetByLabel(En.Settings.Language.ToUpperInvariant()).Flags.HasFlag(SemanticsFlags.IsHeader));
+        Assert.True(app.GetByLabel(En.Settings.Language).Flags.HasFlag(SemanticsFlags.IsHeader));
     }
 
     [AvaloniaFact]
@@ -80,20 +81,22 @@ public sealed class AccessibilityTests
     }
 
     [AvaloniaFact]
-    public async Task ScenarioCard_DeleteIsAvailableWithoutSwipe()
+    public async Task ScenarioRow_DeleteIsAvailableWithoutSwipe()
     {
-        var directory = Directory.CreateTempSubdirectory("netbench-mobile-tests-").FullName;
-        var repository = new JsonScenarioRepository(Path.Combine(directory, "scenarios"));
-        await repository.SaveAsync(new LoadScenario { Name = "Seeded API", Target = "https://api.example.com" });
-        using var app = new MobileHarness(dataDirectory: directory);
-        await app.PumpUntilAsync(() => app.HasLabel("Seeded API"), "the seeded card appears");
+        var scenario = TestData.Scenario();
+        var report = TestData.Report(scenario, DateTime.UtcNow);
+        using var app = new MobileHarness(dataDirectory: await TestData.SeedAsync(scenario, [report], report));
+        await app.PumpUntilAsync(() => app.HasLabel(scenario.Name), "the seeded row appears");
 
-        app.PerformCustomAction(app.GetByLabel("Seeded API"), En.Mobile.Delete);
-        Assert.True(app.HasLabel(En.Mobile.DeleteScenarioTitle));
+        app.PerformCustomAction(app.GetByLabel(scenario.Name), En.Mobile.Delete);
+        Assert.True(app.HasLabel(En.Mobile.DeleteTitle(scenario.Name)));
         app.Tap(En.Mobile.Delete);
 
-        await app.PumpUntilAsync(() => !app.HasLabel("Seeded API"), "the card disappears");
-        Assert.Empty(await repository.LoadAllAsync());
+        await app.PumpUntilAsync(() => !app.HasLabel(scenario.Name), "the row disappears");
+        // Вместе со сценарием — его прогоны и эталон, как и обещает вопрос
+        await app.PumpUntilAsync(() => app.ReadHistory().Count == 0, "the runs are removed");
+        Assert.Empty(await app.ReadScenariosAsync());
+        Assert.Null(app.ReadBaseline(scenario.Id));
     }
 
     [AvaloniaFact]
@@ -102,19 +105,22 @@ public sealed class AccessibilityTests
         using var target = new LocalTarget();
         using var app = new MobileHarness(new AppSettings { OwnTargetsConfirmed = true }, textScale: 2.0);
 
-        AssertOnScreen(app, En.Mobile.QuickTest, En.Scenarios.New, En.Settings.OpenSettings, En.Mobile.ToggleTheme);
+        AssertOnScreen(app, En.Settings.OpenSettings, En.Bench.CheckAction, En.Common.Run, "DELETE");
 
-        app.OpenQuickTest(target.Url);
-        AssertOnScreen(app, [En.Mobile.Run, .. MobileLoadLimits.DurationPresets.Select(En.DurationLabel)]);
+        app.OpenNewTest(target.Url);
+        AssertOnScreen(app, En.Bench.CheckAction, En.Common.Run);
 
-        app.Tap(En.Mobile.Run);
-        await app.WaitForMonitorAsync();
-        AssertOnScreen(app, En.Mobile.Stop);
+        app.Tap(En.Common.Run);
+        await app.WaitForRunAsync();
+        AssertOnScreen(app, En.Mobile.StopRun);
         await app.StopRunAsync();
-        app.Tap(En.Mobile.Back);
+        AssertOnScreen(app, En.Mobile.Back, En.Mobile.ShareReport, En.Mobile.More, En.Bench.CheckAction, En.Mobile.RunAgain);
 
-        app.Tap(En.Scenarios.New);
-        AssertOnScreen(app, En.Common.Save, "DELETE");
+        app.Tap(En.Mobile.Change);
+        AssertOnScreen(app, En.Common.Cancel, En.Mobile.Done, En.Common.Run);
+        app.Tap(En.Common.Cancel);
+        app.Tap(En.Mobile.Back);
+        AssertOnScreen(app, En.Bench.NewTest, En.Settings.OpenSettings);
     }
 
     private static void AssertOnScreen(MobileHarness app, params string[] labels)
@@ -131,6 +137,10 @@ public sealed class AccessibilityTests
     {
         foreach (var node in app.Nodes().Where(static node => node.Actions.HasFlag(SemanticsActions.Tap) && !node.IsHidden))
         {
+            // Затемнение под шторкой и диалогом — своё у Material, как во Flutter: имя есть, роли нет
+            if (node.Label is "Scrim" or "Dismiss")
+                continue;
+
             var where = $"{screen}: node {node.Id} at {node.GlobalRect}";
             Assert.False(node.Label.Length == 0 && node.Tooltip.Length == 0, $"{where} has no label");
             Assert.True(

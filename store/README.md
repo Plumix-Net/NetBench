@@ -162,7 +162,7 @@ Native AOT локально: Windows — Visual Studio с «Desktop development 
 - App Store — `fastlane/screenshots/ios/<язык>/` 1320×2868 (iPhone 6.9");
 - Google Play — `fastlane/metadata/android/<язык>/images/phoneScreenshots/` 1080×1920.
 
-Кадры: главный экран → быстрый тест → живой прогон → результат → редактор сценария, ru и en, светлая и
+Кадры: список сценариев → новый тест → живой прогон → результат с эталоном → проверка запроса, ru и en, светлая и
 тёмная темы. Данные — демо (`NetBench.Screenshots/DemoData.cs`), прогон идёт по-настоящему против
 `DemoTarget` — локального прокси, который отвечает за адрес `http://192.168.1.10:8080`; в сеть ничего не
 уходит. Данные лежат во временном каталоге (`MobileShell(dataDirectory)`) — данные приложения на машине

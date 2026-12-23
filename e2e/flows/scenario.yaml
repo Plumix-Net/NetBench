@@ -1,0 +1,78 @@
+appId: net.plumix.netbench
+name: Scenario — address validation, save, edit, run from its screen
+tags: [scenarios, run]
+---
+- runFlow: ../subflows/launch_clean.yaml
+# Пресеты — до ошибки: она ставит курсор в поле адреса, и экранная клавиатура закрывает ряды
+- tapOn:
+    text: "1"
+    retryTapIfNoChange: true
+- tapOn:
+    text: 5 min
+    retryTapIfNoChange: true
+# Без адреса прогон не начинается
+- tapOn:
+    text: Run
+    retryTapIfNoChange: true
+- assertVisible: New test
+# Текст ошибки поля на Android — в узле поля; на iOS он уходит в accessibilityHint, которого Maestro не видит
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: "(?s).*Enter a URL, for example.*"
+- tapOn:
+    id: request_url
+- inputText: ${TARGET}
+- tapOn:
+    text: Run
+    retryTapIfNoChange: true
+- runFlow: ../subflows/confirm_consent.yaml
+- runFlow: ../subflows/stop_run.yaml
+# Имя тесту дают после прогона
+- tapOn:
+    text: More
+    retryTapIfNoChange: true
+- tapOn:
+    text: Save as scenario
+    retryTapIfNoChange: true
+- tapOn:
+    id: scenario_name
+- eraseText
+- inputText: Checkout API
+- tapOn:
+    text: Save
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Checkout API
+    timeout: 10000
+# Правка видна сразу
+- tapOn:
+    text: Change
+    retryTapIfNoChange: true
+- tapOn:
+    text: POST
+    retryTapIfNoChange: true
+- tapOn:
+    text: Done
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: POST http.*
+    timeout: 10000
+- tapOn:
+    text: Back
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Scenarios
+    timeout: 10000
+# Тап по сценарию открывает его, а не запускает
+- tapOn:
+    text: "(?s)Checkout API.*"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Change
+    timeout: 10000
+- tapOn:
+    text: Run
+    retryTapIfNoChange: true
+- runFlow: ../subflows/stop_run.yaml

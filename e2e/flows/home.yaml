@@ -1,11 +1,11 @@
 appId: net.plumix.netbench
-name: Home screen on a clean install
+name: Clean install opens a new test
 tags: [smoke]
 ---
 - runFlow: ../subflows/launch_clean.yaml
-- assertVisible: NetBench
-- assertVisible: On-call monitoring
-- assertVisible: "No saved scenarios yet.*"
-- assertVisible: New scenario
+- assertVisible: Headers and body.*
+- assertVisible: Users
+- assertVisible: Duration
+- assertVisible: Check
+- assertVisible: Run
 - assertVisible: Open settings
-- assertVisible: Switch theme

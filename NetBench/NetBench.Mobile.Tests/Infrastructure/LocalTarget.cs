@@ -19,6 +19,12 @@ public sealed class LocalTarget : IDisposable
 
     public string Url { get; }
 
+    /// <summary>Каким кодом отвечать — можно менять между прогонами.</summary>
+    public int StatusCode { get; set; } = 200;
+
+    /// <summary>Сколько запросов пришло.</summary>
+    public int Requests { get; private set; }
+
     public void Dispose()
     {
         _listener.Close();
@@ -39,7 +45,8 @@ public sealed class LocalTarget : IDisposable
                 return;
             }
 
-            context.Response.StatusCode = 200;
+            Requests++;
+            context.Response.StatusCode = StatusCode;
             context.Response.Close();
         }
     }

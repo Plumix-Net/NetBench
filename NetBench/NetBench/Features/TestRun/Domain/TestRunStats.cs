@@ -65,6 +65,12 @@ public sealed class TestRunReport
     /// </summary>
     public bool StoppedEarly { get; init; }
 
+    /// <summary>
+    /// Прогон оборвался, потому что приложение на телефоне свернули, — иначе спустя день не вспомнить, почему он
+    /// неполный. Только у <see cref="StoppedEarly"/>; движок причины не знает, её ставит экран прогона.
+    /// </summary>
+    public bool StoppedInBackground { get; init; }
+
     public TestRunStats Summary { get; init; } = null!;
     public IReadOnlyList<StatusCodeBucket> StatusCodes { get; init; } = [];
 
@@ -79,12 +85,18 @@ public sealed class TestRunReport
         Scenario.Id == other.Scenario.Id && StartedAt == other.StartedAt;
 
     /// <summary>Копия с другой хроникой: на диск она не идёт или идёт отдельно. Новое поле — добавить и сюда.</summary>
-    public TestRunReport WithTimeline(IReadOnlyList<TestRunStats> timeline) => new()
+    public TestRunReport WithTimeline(IReadOnlyList<TestRunStats> timeline) => Copy(timeline, StoppedInBackground);
+
+    /// <summary>Тот же отчёт с причиной «приложение свернули»; дошедший до конца прогон ею не помечаем.</summary>
+    public TestRunReport MarkStoppedInBackground() => StoppedEarly ? Copy(Timeline, stoppedInBackground: true) : this;
+
+    private TestRunReport Copy(IReadOnlyList<TestRunStats> timeline, bool stoppedInBackground) => new()
     {
         Scenario = Scenario,
         StartedAt = StartedAt,
         FinishedAt = FinishedAt,
         StoppedEarly = StoppedEarly,
+        StoppedInBackground = stoppedInBackground,
         Summary = Summary,
         StatusCodes = StatusCodes,
         Errors = Errors,

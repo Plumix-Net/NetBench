@@ -3,7 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:NetBench.Features.Report.Presentation.Desktop"
-             xmlns:rep="using:NetBench.Features.Report.Presentation.Desktop"
+             xmlns:rep="using:NetBench.Features.Report.Data"
              xmlns:ctrl="using:NetBench.Desktop.Controls"
              xmlns:l10n="using:NetBench.Localization"
              mc:Ignorable="d" d:DesignWidth="860" d:DesignHeight="900"
@@ -65,7 +65,7 @@
                 </Border>
                 <ItemsControl ItemsSource="{Binding Conditions}">
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:ConditionRow">
+                        <DataTemplate x:DataType="rep:ConditionRow">
                             <Border Padding="0,7" BorderBrush="{DynamicResource GridLine}" BorderThickness="0,0,0,1">
                                 <Grid ColumnDefinitions="*,2*,2*">
                                     <TextBlock Grid.Column="0" Text="{Binding Label}" Foreground="{DynamicResource TextMid}" Margin="0,0,12,0" TextWrapping="Wrap" />
@@ -140,7 +140,7 @@
                 </Border>
                 <ItemsControl ItemsSource="{Binding ErrorRows}">
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:ErrorRow">
+                        <DataTemplate x:DataType="rep:ErrorRow">
                             <Border Padding="0,8" BorderBrush="{DynamicResource GridLine}" BorderThickness="0,0,0,1">
                                 <Grid ColumnDefinitions="*,90,80">
                                     <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,16,0">
@@ -165,7 +165,7 @@
                 <TextBlock Classes="sechead" Text="{Binding Root.Report.LatencyDistribution, Source={x:Static l10n:Strings.Instance}}" Margin="0,0,0,8" />
                 <ItemsControl ItemsSource="{Binding LatencyRows}">
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:LatencyRow">
+                        <DataTemplate x:DataType="rep:LatencyRow">
                             <ctrl:LatencyBar Margin="0,4" Label="{Binding Label}" Percentage="{Binding Percentage}"
                                              Display="{Binding Display}" />
                         </DataTemplate>

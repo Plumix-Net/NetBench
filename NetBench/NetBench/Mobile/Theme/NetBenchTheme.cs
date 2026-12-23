@@ -6,8 +6,8 @@ using Plumix.Widgets;
 namespace NetBench.Mobile.Theme;
 
 /// <summary>
-/// Дизайн-токены NetBench для мобильной темы — мобильный аналог
-/// Desktop/Themes/Colors.axaml, значения из tokens.css дизайн-проекта.
+/// Дизайн-токены мобильной темы — те же, что в Desktop/Themes/Colors.axaml. Интерфейс нейтральный: цвет несут
+/// только данные прогона (<see cref="Data"/>) и ошибки (<see cref="Error"/>).
 /// </summary>
 public sealed record NetBenchPalette
 {
@@ -15,89 +15,74 @@ public sealed record NetBenchPalette
 
     // Поверхности
     public required Color BgBase { get; init; }
-    public required Color BgSunken { get; init; }
     public required Color BgPanel { get; init; }
-    public required Color BgCard { get; init; }
-    public required Color BgCardHover { get; init; }
+    public required Color BgField { get; init; }
+    public required Color BgSelected { get; init; }
 
-    // Структура
+    // Линии: разделители, сетка графика, рамки полей и кнопок
     public required Color Border { get; init; }
+    public required Color GridLine { get; init; }
     public required Color BorderStrong { get; init; }
 
-    // Текстовая шкала
-    public required Color TextHi { get; init; }
+    // Текст: контраст не ниже 4,5:1 на BgBase и BgPanel
     public required Color Text { get; init; }
     public required Color TextMid { get; init; }
     public required Color TextDim { get; init; }
-    public required Color TextFaint { get; init; }
 
-    // Семантические акценты — значение фиксировано во всём приложении
-    public required Color Rps { get; init; }
-    public required Color Latency { get; init; }
+    /// <summary>Данные прогона: линия графика и ход прогона.</summary>
+    public required Color Data { get; init; }
+
+    /// <summary>Линия эталона под линией прогона.</summary>
+    public required Color Reference { get; init; }
+
     public required Color Error { get; init; }
-    public required Color Success { get; init; }
 
-    // Подложки акцентов
-    public required Color RpsTint { get; init; }
-    public required Color LatencyTint { get; init; }
-    public required Color ErrorTint { get; init; }
-    public required Color SuccessTint { get; init; }
+    // Основная кнопка
+    public required Color Primary { get; init; }
+    public required Color OnPrimary { get; init; }
 
     public static NetBenchPalette Dark { get; } = new()
     {
         IsDark = true,
-        BgBase = new(0xFF101014),
-        BgSunken = new(0xFF0A0A0C),
-        BgPanel = new(0xFF16161A),
-        BgCard = new(0xFF1E1E24),
-        BgCardHover = new(0xFF25252C),
-        Border = new(0xFF232329),
-        BorderStrong = new(0xFF2A2A31),
-        // Вся текстовая шкала — не ниже WCAG AA (4.5:1) и на BgBase, и на BgCard
-        TextHi = new(0xFFFFFFFF),
-        Text = new(0xFFEDEDF0),
-        TextMid = new(0xFF9A9AA5),
-        TextDim = new(0xFF8E8E99),
-        TextFaint = new(0xFF868692),
-        Rps = new(0xFF1E90FF),
-        Latency = new(0xFFFFA500),
-        Error = new(0xFFFF4D4F),
-        Success = new(0xFF52C41A),
-        RpsTint = Color.FromARGB(36, 0x1E, 0x90, 0xFF),
-        LatencyTint = Color.FromARGB(36, 0xFF, 0xA5, 0x00),
-        ErrorTint = Color.FromARGB(36, 0xFF, 0x4D, 0x4F),
-        SuccessTint = Color.FromARGB(36, 0x52, 0xC4, 0x1A),
+        BgBase = new(0xFF1D1D1F),
+        BgPanel = new(0xFF262628),
+        BgField = new(0xFF29292B),
+        BgSelected = new(0xFF3B3B3F),
+        Border = new(0xFF3A3A3D),
+        GridLine = new(0xFF303033),
+        BorderStrong = new(0xFF4A4A4E),
+        Text = new(0xFFF2F2F3),
+        TextMid = new(0xFFBDBDC2),
+        TextDim = new(0xFFA0A0A6),
+        Data = new(0xFF9B7BF2),
+        Reference = new(0xFFA0A0A6),
+        Error = new(0xFFFF8370),
+        Primary = new(0xFFF2F2F3),
+        OnPrimary = new(0xFF1D1D1F),
     };
 
     public static NetBenchPalette Light { get; } = new()
     {
         IsDark = false,
-        BgBase = new(0xFFF5F6F8),
-        BgSunken = new(0xFFE7E9ED),
-        BgPanel = new(0xFFFFFFFF),
-        BgCard = new(0xFFFFFFFF),
-        BgCardHover = new(0xFFEEF0F3),
-        Border = new(0xFFE3E5EA),
-        BorderStrong = new(0xFFD2D6DD),
-        // Вся текстовая шкала — не ниже WCAG AA (4.5:1) и на BgBase, и на BgCard
-        TextHi = new(0xFF0C0D10),
-        Text = new(0xFF22242A),
-        TextMid = new(0xFF5C616C),
-        TextDim = new(0xFF646975),
-        TextFaint = new(0xFF6C717D),
-        // Акценты затемнены до WCAG AA (4.5:1) на светлых поверхностях — ими набраны и мелкие подписи
-        Rps = new(0xFF1370D6),
-        Latency = new(0xFFA36208),
-        Error = new(0xFFDB2022),
-        Success = new(0xFF33810F),
-        RpsTint = Color.FromARGB(31, 0x13, 0x70, 0xD6),
-        LatencyTint = Color.FromARGB(41, 0xD9, 0x82, 0x0A),
-        ErrorTint = Color.FromARGB(31, 0xE2, 0x3A, 0x3C),
-        SuccessTint = Color.FromARGB(36, 0x3E, 0x9C, 0x12),
+        BgBase = new(0xFFFFFFFF),
+        BgPanel = new(0xFFF3F3F4),
+        BgField = new(0xFFFFFFFF),
+        BgSelected = new(0xFFE1E1E4),
+        Border = new(0xFFDDDDE0),
+        GridLine = new(0xFFEBEBED),
+        BorderStrong = new(0xFFC6C6CB),
+        Text = new(0xFF18181A),
+        TextMid = new(0xFF48484D),
+        TextDim = new(0xFF66666C),
+        Data = new(0xFF6337C8),
+        Reference = new(0xFF8A8A90),
+        Error = new(0xFFBF2F1C),
+        Primary = new(0xFF18181A),
+        OnPrimary = new(0xFFFFFFFF),
     };
 }
 
-/// <summary>Шрифты дизайн-системы: Inter — интерфейс, моноширинный — метрики и URL.</summary>
+/// <summary>Шрифты: Inter — интерфейс и числа, моноширинный — только адреса, заголовки и тело запроса.</summary>
 public static class NetBenchFonts
 {
     // Начертания Inter встроены ресурсами сборки (Mobile/Fonts) — не зависят от хоста; регистрируем их под
@@ -154,9 +139,6 @@ public sealed class NetBenchTheme : InheritedWidget
 
     public Action<ThemePreference> SetPreference { get; }
 
-    /// <summary>Быстрый переключатель на главном: явно в противоположную видимой тему.</summary>
-    public void ToggleTheme() => SetPreference(Palette.IsDark ? ThemePreference.Light : ThemePreference.Dark);
-
     public override bool UpdateShouldNotify(InheritedWidget oldWidget) =>
         oldWidget is not NetBenchTheme old || !Equals(old.Palette, Palette) || old.Preference != Preference;
 
@@ -172,25 +154,57 @@ public sealed class NetBenchTheme : InheritedWidget
         // Базовая схема M3 под яркость, поверх — только роли, для которых есть токены дизайна.
         var colorScheme = (palette.IsDark ? ColorScheme.Dark() : ColorScheme.Light()) with
         {
-            Primary = palette.Rps,
-            Surface = palette.BgCard,
+            Primary = palette.Primary,
+            OnPrimary = palette.OnPrimary,
+            Surface = palette.BgBase,
             OnSurface = palette.Text,
             OnSurfaceVariant = palette.TextMid,
+            SurfaceContainerLow = palette.BgBase,
+            SurfaceContainer = palette.BgPanel,
+            SurfaceContainerHigh = palette.BgBase,
+            SurfaceContainerHighest = palette.BgSelected,
             Outline = palette.BorderStrong,
             OutlineVariant = palette.Border,
             Error = palette.Error,
-            SurfaceContainerLow = palette.BgPanel,
+            InverseSurface = palette.Primary,
+            OnInverseSurface = palette.OnPrimary,
         };
 
-        // Inter и для Material-текстов (диалоги, снекбары, поля): системный Roboto на Android —
-        // вариативный шрифт, и Plumix 0.4.0-beta.1 рисует его контуры с выколотыми пересечениями.
+        // Inter и для Material-текстов (снекбары, экран лицензий): вид не зависит от системного шрифта.
         return new ThemeData(
             fontFamily: NetBenchFonts.Ui,
             colorScheme: colorScheme,
             scaffoldBackgroundColor: palette.BgBase,
             canvasColor: palette.BgBase,
             dividerColor: palette.Border,
-            cardColor: palette.BgCard,
+            cardColor: palette.BgBase,
             iconTheme: new IconThemeData(Color: palette.Text, Size: 24));
     }
+}
+
+/// <summary>Стили текста: размер и цвет задаёт место, шрифт и цифры — здесь.</summary>
+public static class NetBenchText
+{
+    // Одинаковая ширина цифр: столбцы таблиц ровные, а живые числа не дёргаются.
+    private static readonly FontFeature[] _tabular = [FontFeature.TabularFigures()];
+
+    public static TextStyle Ui(double size, Color color, FontWeight? weight = null, double? height = null) => new(
+        FontSize: size,
+        FontWeight: weight ?? FontWeight.Normal,
+        Color: color,
+        Height: height,
+        FontFamily: NetBenchFonts.Ui);
+
+    public static TextStyle Number(double size, Color color, FontWeight? weight = null) => new(
+        FontSize: size,
+        FontWeight: weight ?? FontWeight.Normal,
+        Color: color,
+        FontFeatures: _tabular,
+        FontFamily: NetBenchFonts.Ui);
+
+    public static TextStyle Address(double size, Color color, FontWeight? weight = null) => new(
+        FontSize: size,
+        FontWeight: weight ?? FontWeight.Normal,
+        Color: color,
+        FontFamily: NetBenchFonts.Mono);
 }

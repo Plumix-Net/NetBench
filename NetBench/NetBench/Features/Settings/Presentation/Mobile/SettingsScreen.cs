@@ -25,70 +25,24 @@ public sealed class SettingsScreen : StatelessWidget
         var palette = NetBenchTheme.PaletteOf(context);
         var strings = Translations<Strings>.Of(context);
 
-        return new Scaffold(
-            body: new SafeArea(
-                new Padding(
-                    EdgeInsets.FromLTRB(20, 8, 20, 0),
-                    new Column(
-                        crossAxisAlignment: CrossAxisAlignment.Stretch,
-                        children:
-                        [
-                            BuildTopBar(context, palette, strings.Settings.Title),
-                            new Expanded(
-                                new SingleChildScrollView(
-                                    new Column(
-                                        crossAxisAlignment: CrossAxisAlignment.Stretch,
-                                        children:
-                                        [
-                                            BuildSectionHead(palette, strings.Settings.Language),
-                                            BuildLanguageGroup(palette, strings),
-                                            BuildSectionHead(palette, strings.Settings.Appearance),
-                                            BuildThemeGroup(context, palette, strings),
-                                            new SizedBox(height: 26),
-                                            BuildGroup(
-                                                palette,
-                                                [
-                                                    BuildNavigationRow(
-                                                        palette,
-                                                        strings.Settings.About,
-                                                        () => _ = Navigator.Of(context).Push(new MaterialPageRoute(
-                                                            static _ => new AboutScreen(),
-                                                            new RouteSettings("about")))),
-                                                ]),
-                                            new SizedBox(height: 28),
-                                            BuildFooter(palette, strings),
-                                            new SizedBox(height: 24),
-                                        ]))),
-                        ]))));
+        return new Scaffold(body: ScreenLayout.Body(
+            new TopBar(strings.Settings.Title),
+            ScreenLayout.Scroll(
+            [
+                new SectionTitle(strings.Settings.Language),
+                BuildLanguageGroup(palette, strings),
+                new SizedBox(height: 28),
+                new SectionTitle(strings.Settings.Appearance),
+                BuildThemeGroup(context, palette, strings),
+                new SizedBox(height: 28),
+                BuildNavigationRow(
+                    palette,
+                    strings.Settings.About,
+                    () => _ = Navigator.Of(context).Push(new MaterialPageRoute(
+                        static _ => new AboutScreen(),
+                        new RouteSettings("about")))),
+            ])));
     }
-
-    private static Padding BuildTopBar(BuildContext context, NetBenchPalette palette, string title) =>
-        new Padding(
-            EdgeInsets.FromLTRB(0, 0, 0, 8),
-            new Row(
-                spacing: 12,
-                children:
-                [
-                    new ToolButton(
-                        icon: new Icon(Icons.ArrowBackIosNewRounded, size: 16, color: palette.Text),
-                        onPressed: () => Navigator.Pop(context),
-                        tooltip: Translations<Strings>.Of(context).Mobile.Back,
-                        size: 34,
-                        radius: 8),
-                    new Expanded(new ScreenTitle(title)),
-                ]));
-
-    private static Padding BuildSectionHead(NetBenchPalette palette, string title) =>
-        new Padding(
-            EdgeInsets.FromLTRB(0, 26, 0, 12),
-            new Semantics(header: true, child: new Text(
-                title.ToUpperInvariant(),
-                style: new TextStyle(
-                    FontSize: 12,
-                    FontWeight: FontWeight.Bold,
-                    Color: palette.TextMid,
-                    LetterSpacing: 0.6,
-                    FontFamily: NetBenchFonts.Ui))));
 
     /// <summary>
     /// StatefulBuilder: «как в системе» может разрешиться в ту же культуру, что уже активна, —
@@ -111,12 +65,10 @@ public sealed class SettingsScreen : StatelessWidget
             }
 
             return BuildGroup(
-                palette,
                 [
                     BuildOptionRow(
                         palette,
                         strings.Settings.LanguageSystem,
-                        trailing: null,
                         selected: saved is null,
                         onTap: saved is null ? null : () => Select(null)),
                     .. LocaleSettings<Strings>.SupportedCultures.Select(Widget (culture) =>
@@ -128,14 +80,13 @@ public sealed class SettingsScreen : StatelessWidget
                         return BuildOptionRow(
                             palette,
                             DisplayName(culture),
-                            culture.TwoLetterISOLanguageName.ToUpperInvariant(),
                             selected,
                             onTap: selected ? null : () => Select(culture.Name));
                     }),
                 ]);
         });
 
-    private static Material BuildThemeGroup(BuildContext context, NetBenchPalette palette, Strings strings)
+    private static Column BuildThemeGroup(BuildContext context, NetBenchPalette palette, Strings strings)
     {
         var theme = NetBenchTheme.Of(context);
 
@@ -143,12 +94,10 @@ public sealed class SettingsScreen : StatelessWidget
         Widget Row(string label, ThemePreference preference) => BuildOptionRow(
             palette,
             label,
-            trailing: null,
             selected: theme.Preference == preference,
             onTap: theme.Preference == preference ? null : () => theme.SetPreference(preference));
 
         return BuildGroup(
-            palette,
             [
                 Row(strings.Settings.ThemeSystem, ThemePreference.System),
                 Row(strings.Settings.ThemeDark, ThemePreference.Dark),
@@ -156,121 +105,46 @@ public sealed class SettingsScreen : StatelessWidget
             ]);
     }
 
-    /// <summary>Карточка-группа: строки настроек, разделённые тонкой линией.</summary>
-    internal static Material BuildGroup(NetBenchPalette palette, IReadOnlyList<Widget> rows)
-    {
-        var children = new List<Widget>(rows.Count * 2);
-        for (var i = 0; i < rows.Count; i++)
-        {
-            if (i > 0)
-                children.Add(new Container(height: 1, color: palette.Border));
+    private static Column BuildGroup(IReadOnlyList<Widget> rows) =>
+        new(crossAxisAlignment: CrossAxisAlignment.Stretch, children: rows);
 
-            children.Add(rows[i]);
-        }
-
-        return new Material(
-            color: palette.BgCard,
-            borderRadius: BorderRadius.Circular(10),
-            clipBehavior: Clip.AntiAlias,
-            child: new Column(
-                crossAxisAlignment: CrossAxisAlignment.Stretch,
-                children: children));
-    }
-
-    private static Semantics BuildOptionRow(
-        NetBenchPalette palette,
-        string label,
-        string? trailing,
-        bool selected,
-        Action? onTap)
-    {
-        var children = new List<Widget>
-        {
-            new Expanded(
+    private static Semantics BuildOptionRow(NetBenchPalette palette, string label, bool selected, Action? onTap) => new(
+        // Строки группы — взаимоисключающий выбор: TalkBack/VoiceOver объявляют «выбрано» у галочки.
+        button: true,
+        selected: selected,
+        inMutuallyExclusiveGroup: true,
+        child: new InkWell(
+            onTap: onTap,
+            child: BuildRow(
+                palette,
                 new Text(
                     label,
-                    style: new TextStyle(
-                        FontSize: 15,
-                        FontWeight: selected ? FontWeight.W600 : FontWeight.Normal,
-                        Color: selected ? palette.TextHi : palette.Text,
-                        FontFamily: NetBenchFonts.Ui),
-                    maxLines: 1)),
-        };
+                    style: NetBenchText.Ui(16, palette.Text, selected ? FontWeight.W600 : FontWeight.Normal)),
+                // Место под галочку занято всегда — иначе строки дёргаются при смене выбора.
+                selected
+                    ? new Icon(Icons.CheckRounded, size: 22, color: palette.Text)
+                    : new SizedBox(width: 22, height: 22))));
 
-        if (!string.IsNullOrEmpty(trailing))
-        {
-            children.Add(new Text(
-                trailing,
-                style: new TextStyle(
-                    FontSize: 12.5,
-                    Color: palette.TextFaint,
-                    FontFamily: NetBenchFonts.Mono)));
-        }
-
-        // Место под галочку занято всегда — иначе строки дёргаются при смене выбора.
-        children.Add(new SizedBox(
-            width: 20,
-            height: 14,
-            child: selected
-                ? new Align(
-                    alignment: Alignment.CenterRight,
-                    child: new IconGlyph(GlyphKind.Check, palette.Rps, 14))
-                : (Widget?)null));
-
-        // Строки группы — взаимоисключающий выбор: TalkBack/VoiceOver объявляют «выбрано» у галочки.
-        return new Semantics(
-            button: true,
-            selected: selected,
-            inMutuallyExclusiveGroup: true,
-            child: new InkWell(
-                onTap: onTap,
-                child: new Container(
-                    // 15 + 15 + строка ≈ 52 — комфортная цель для пальца
-                    padding: EdgeInsets.Symmetric(horizontal: 16, vertical: 15),
-                    child: new Row(spacing: 10, children: children))));
-    }
-
-    /// <summary>Строка-переход на другой экран (или внешняя ссылка — <paramref name="link"/>): подпись и шеврон.</summary>
+    /// <summary>Строка-переход на другой экран (или внешняя ссылка — <paramref name="link"/>): подпись и стрелка.</summary>
     internal static Semantics BuildNavigationRow(NetBenchPalette palette, string label, Action onTap, bool link = false) =>
         new(
             button: !link,
             link: link,
             child: new InkWell(
                 onTap: onTap,
-                child: new Container(
-                    padding: EdgeInsets.Symmetric(horizontal: 16, vertical: 15),
-                    child: new Row(
-                        spacing: 10,
-                        children:
-                        [
-                            new Expanded(
-                                new Text(
-                                    label,
-                                    style: new TextStyle(FontSize: 15, Color: palette.Text, FontFamily: NetBenchFonts.Ui),
-                                    maxLines: 2)),
-                            new IconGlyph(GlyphKind.ChevronRight, palette.TextFaint, 12),
-                        ]))));
+                child: BuildRow(
+                    palette,
+                    new Text(label, style: NetBenchText.Ui(16, palette.Text)),
+                    new Icon(
+                        link ? Icons.OpenInNewRounded : Icons.ChevronRightRounded,
+                        size: link ? 18 : 22,
+                        color: palette.TextMid))));
 
-    private static Column BuildFooter(NetBenchPalette palette, Strings strings) =>
-        new Column(
-            crossAxisAlignment: CrossAxisAlignment.Center,
-            children:
-            [
-                new Text(
-                    strings.App.Title,
-                    style: new TextStyle(
-                        FontSize: 13,
-                        FontWeight: FontWeight.Bold,
-                        Color: palette.TextDim,
-                        FontFamily: NetBenchFonts.Ui)),
-                new SizedBox(height: 2),
-                new Text(
-                    strings.App.Tagline,
-                    style: new TextStyle(
-                        FontSize: 12,
-                        Color: palette.TextFaint,
-                        FontFamily: NetBenchFonts.Ui)),
-            ]);
+    private static Container BuildRow(NetBenchPalette palette, Widget label, Widget trailing) => new(
+        constraints: new BoxConstraints(MinHeight: 52),
+        padding: EdgeInsets.Symmetric(horizontal: 0, vertical: 10),
+        decoration: new BoxDecoration(Border: new Border(bottom: new BorderSide(palette.Border))),
+        child: new Row(spacing: 12, children: [new Expanded(label), trailing]));
 
     /// <summary>«ru-RU» → «Русский»: родное имя языка без страны, с заглавной буквы.</summary>
     private static string DisplayName(CultureInfo culture)

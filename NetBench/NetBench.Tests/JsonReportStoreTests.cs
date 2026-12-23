@@ -60,6 +60,37 @@ public sealed class JsonReportStoreTests : IDisposable
     }
 
     [Fact]
+    public void RemembersThatTheAppWentToTheBackground()
+    {
+        var store = new JsonReportStore(HistoryPath);
+        var stopped = new TestRunReport { Scenario = new LoadScenario(), Summary = new TestRunStats(), StoppedEarly = true };
+        store.Save(stopped.MarkStoppedInBackground());
+
+        Assert.True(Assert.Single(new JsonReportStore(HistoryPath).GetHistory()).StoppedInBackground);
+    }
+
+    [Fact]
+    public void FinishedRunIsNeverMarkedAsStoppedInBackground()
+    {
+        var finished = Report(new LoadScenario(), DateTime.UtcNow);
+
+        Assert.False(finished.MarkStoppedInBackground().StoppedInBackground);
+    }
+
+    [Fact]
+    public void RemovedRunsStayRemovedAfterRestart()
+    {
+        var scenario = new LoadScenario { Name = "s" };
+        var store = new JsonReportStore(HistoryPath);
+        store.Save(Report(scenario, DateTime.UtcNow));
+        store.Save(Report(new LoadScenario { Name = "other" }, DateTime.UtcNow));
+
+        store.Remove(scenario.Id);
+
+        Assert.Equal("other", Assert.Single(new JsonReportStore(HistoryPath).GetHistory()).Scenario.Name);
+    }
+
+    [Fact]
     public void DoesNotPersistTimeline()
     {
         var store = new JsonReportStore(HistoryPath);

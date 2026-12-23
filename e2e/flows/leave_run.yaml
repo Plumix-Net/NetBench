@@ -1,0 +1,35 @@
+appId: net.plumix.netbench
+name: Back during a run asks before stopping it
+# Системный «назад» есть только на Android; на iOS PopScope экрана прогона отключает и свайп назад
+tags: [run, android]
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runFlow: ../subflows/launch_clean.yaml
+      - runFlow: ../subflows/fill_new_test.yaml
+      - tapOn:
+          text: Run
+          retryTapIfNoChange: true
+      - runFlow: ../subflows/confirm_consent.yaml
+      - extendedWaitUntil:
+          visible: Stop
+          timeout: 60000
+      # «Назад» не бросает прогон молча
+      - back
+      - extendedWaitUntil:
+          visible: Stop the run.*
+          timeout: 60000
+      - tapOn: Stay
+      - extendedWaitUntil:
+          visible: Stop
+          timeout: 60000
+      - back
+      - extendedWaitUntil:
+          visible: Stop the run.*
+          timeout: 60000
+      - tapOn: Stop and leave
+      - extendedWaitUntil:
+          visible: Not saved
+          timeout: 60000

@@ -8,9 +8,13 @@ namespace NetBench.Mobile;
 /// </summary>
 public static class AutomationIds
 {
-    public const string QuickTestUrl = "quick_test_url";
+    public const string RequestUrl = "request_url";
 
     public const string ScenarioName = "scenario_name";
 
-    public const string ScenarioUrl = "scenario_url";
+    public const string RequestBody = "request_body";
+
+    public static string HeaderName(int index) => $"header_name_{index}";
+
+    public static string HeaderValue(int index) => $"header_value_{index}";
 }

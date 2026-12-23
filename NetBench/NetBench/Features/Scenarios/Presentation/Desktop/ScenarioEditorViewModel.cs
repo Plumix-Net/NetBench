@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NetBench.Desktop.Controls;
 using NetBench.Desktop.Services;
+using NetBench.Features.Report.Domain;
 using NetBench.Features.Scenarios.Domain;
 using NetBench.Localization;
 
@@ -198,8 +198,8 @@ public partial class ScenarioEditorViewModel : ObservableObject, IGuardedPage
 
     /// <summary>Имя для теста, который не назвали: адрес без схемы и параметров.</summary>
     public static string SuggestName(string target) =>
-        Uri.TryCreate(target, UriKind.Absolute, out var uri)
-            ? uri.Authority + uri.AbsolutePath.TrimEnd('/')
+        Uri.TryCreate(target, UriKind.Absolute, out _)
+            ? TargetUrl.ShortName(target)
             : Strings.Instance.Root.Scenarios.Unnamed;
 
     /// <summary>Настройки черновика — сравнить с прогоном или проверить шаги. Модель не меняется.</summary>

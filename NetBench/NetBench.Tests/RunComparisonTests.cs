@@ -1,6 +1,6 @@
 using System.Globalization;
+using NetBench.Features.Report.Data;
 using NetBench.Features.Report.Domain;
-using NetBench.Features.Report.Presentation.Desktop;
 using NetBench.Features.Scenarios.Domain;
 using NetBench.Features.TestRun.Domain;
 using NetBench.Localization;

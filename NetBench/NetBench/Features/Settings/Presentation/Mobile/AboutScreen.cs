@@ -6,7 +6,6 @@ using NetBench.Mobile.Theme;
 using Plumix.Bloc;
 using Plumix.UI;
 using Plumix.Material;
-using Plumix.Rendering;
 using Plumix.Slang;
 using Plumix.Widgets;
 
@@ -24,88 +23,28 @@ public sealed class AboutScreen : StatelessWidget
         var strings = Translations<Strings>.Of(context);
         var version = strings.About.Version(AppInfo.Version, AppInfo.BuildNumber);
 
-        return new Scaffold(
-            body: new SafeArea(
-                new Padding(
-                    EdgeInsets.FromLTRB(20, 8, 20, 0),
-                    new Column(
-                        crossAxisAlignment: CrossAxisAlignment.Stretch,
-                        children:
-                        [
-                            BuildTopBar(context, palette, strings.About.Title),
-                            new Expanded(
-                                new SingleChildScrollView(
-                                    new Column(
-                                        crossAxisAlignment: CrossAxisAlignment.Stretch,
-                                        children:
-                                        [
-                                            new SizedBox(height: 20),
-                                            BuildHeader(palette, strings, version),
-                                            new SizedBox(height: 26),
-                                            SettingsScreen.BuildGroup(
-                                                palette,
-                                                [
-                                                    Link(context, palette, strings.About.Privacy, AppInfo.PrivacyPolicy),
-                                                    Link(context, palette, strings.About.Terms, AppInfo.Terms),
-                                                    Link(context, palette, strings.About.Feedback, AppInfo.Issues),
-                                                    Link(context, palette, strings.About.SourceCode, AppInfo.SourceCode),
-                                                ]),
-                                            new SizedBox(height: 20),
-                                            SettingsScreen.BuildGroup(
-                                                palette,
-                                                [
-                                                    SettingsScreen.BuildNavigationRow(
-                                                        palette,
-                                                        strings.About.Licenses,
-                                                        () => ShowLicenses(context, strings, version)),
-                                                ]),
-                                            new SizedBox(height: 24),
-                                        ]))),
-                        ]))));
-    }
-
-    private static Padding BuildTopBar(BuildContext context, NetBenchPalette palette, string title) =>
-        new(
-            EdgeInsets.FromLTRB(0, 0, 0, 8),
-            new Row(
-                spacing: 12,
-                children:
-                [
-                    new ToolButton(
-                        icon: new Icon(Icons.ArrowBackIosNewRounded, size: 16, color: palette.Text),
-                        onPressed: () => Navigator.Pop(context),
-                        tooltip: Translations<Strings>.Of(context).Mobile.Back,
-                        size: 34,
-                        radius: 8),
-                    new Expanded(new ScreenTitle(title)),
-                ]));
-
-    private static Column BuildHeader(NetBenchPalette palette, Strings strings, string version) =>
-        new(
-            crossAxisAlignment: CrossAxisAlignment.Start,
-            children:
+        return new Scaffold(body: ScreenLayout.Body(
+            new TopBar(strings.About.Title),
+            ScreenLayout.Scroll(
             [
-                new Text(
-                    strings.App.Title,
-                    style: new TextStyle(
-                        FontSize: 26,
-                        FontWeight: FontWeight.W800,
-                        Color: palette.TextHi,
-                        LetterSpacing: -0.5,
-                        FontFamily: NetBenchFonts.Ui)),
-                new SizedBox(height: 2),
-                new Text(
-                    version,
-                    style: new TextStyle(FontSize: 13, Color: palette.TextMid, FontFamily: NetBenchFonts.Mono)),
+                new Text(strings.App.Title, style: NetBenchText.Ui(22, palette.Text, FontWeight.Bold)),
+                new SizedBox(height: 4),
+                new Text(version, style: NetBenchText.Number(15, palette.TextMid)),
                 new SizedBox(height: 14),
-                new Text(
-                    strings.About.Description,
-                    style: new TextStyle(FontSize: 14.5, Color: palette.Text, Height: 1.4, FontFamily: NetBenchFonts.Ui)),
+                new Text(strings.About.Description, style: NetBenchText.Ui(16, palette.Text, height: 1.45)),
                 new SizedBox(height: 10),
-                new Text(
-                    strings.About.PoweredBy,
-                    style: new TextStyle(FontSize: 13, Color: palette.TextMid, FontFamily: NetBenchFonts.Ui)),
-            ]);
+                new Text(strings.About.PoweredBy, style: NetBenchText.Ui(15, palette.TextMid)),
+                new SizedBox(height: 20),
+                Link(context, palette, strings.About.Privacy, AppInfo.PrivacyPolicy),
+                Link(context, palette, strings.About.Terms, AppInfo.Terms),
+                Link(context, palette, strings.About.Feedback, AppInfo.Issues),
+                Link(context, palette, strings.About.SourceCode, AppInfo.SourceCode),
+                SettingsScreen.BuildNavigationRow(
+                    palette,
+                    strings.About.Licenses,
+                    () => ShowLicenses(context, strings, version)),
+            ])));
+    }
 
     private static Semantics Link(BuildContext context, NetBenchPalette palette, string label, Uri uri) =>
         SettingsScreen.BuildNavigationRow(palette, label, () => _ = OpenAsync(context, uri), link: true);

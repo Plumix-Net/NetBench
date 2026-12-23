@@ -177,10 +177,11 @@ internal sealed class ShotSession : IDisposable
                 await scenarios.SaveAsync(scenario);
         }).GetAwaiter().GetResult();
 
-        // История — новые первыми, а Save кладёт в начало: сохраняем с конца.
+        // История — новые первыми, а Save кладёт в начало: сохраняем от старых к новым. Эталон — тоже прогон.
         var reports = new JsonReportStore(Path.Combine(directory, "history.json"));
-        for (var i = data.History.Count - 1; i >= 0; i--)
-            reports.Save(data.History[i]);
+        foreach (var report in data.History.Append(data.Baseline).OrderBy(report => report.StartedAt))
+            reports.Save(report);
+        new JsonBaselineStore(Path.Combine(directory, "baselines.json")).Set(data.Baseline);
     }
 
     private static IEnumerable<SemanticsNode> Descendants(SemanticsNode node)

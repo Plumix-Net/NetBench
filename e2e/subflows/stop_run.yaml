@@ -1,22 +1,23 @@
-# Монитор живого прогона → «Стоп» → экран результата (отчёт к этому моменту сохранён).
-# Монитор перерисовывается непрерывно (график, таймер): снимок дерева доступности на нём занимает
-# до ~15 с, а retryTapIfNoChange не срабатывает — экран меняется всегда. Поэтому «Стоп» жмём в цикле,
+# Живой прогон → «Остановить» → результат на том же экране (отчёт к этому моменту сохранён).
+# Экран прогона перерисовывается непрерывно (график, таймер): снимок дерева доступности на нём занимает
+# до ~15 с, а retryTapIfNoChange не срабатывает — экран меняется всегда. Поэтому «Остановить» жмём в цикле,
 # пока не откроется результат. Прогоны во флоу — на 5 минут, чтобы не кончились раньше.
 appId: net.plumix.netbench
 ---
 - extendedWaitUntil:
-    visible: STOP
+    visible: Stop
     timeout: 60000
-# Карточки метрик сливают подпись и значение в один узел: «REQUESTS / SEC\n217»
-- assertVisible: "(?is)requests / sec.*"
+# Строка таблицы — один узел: «RPS: 217»
+- assertVisible: "RPS: .*"
 - repeat:
     times: 3
     while:
-      notVisible: Result
+      notVisible: Run again
     commands:
       - tapOn:
-          text: STOP
+          text: Stop
           optional: true
 - extendedWaitUntil:
-    visible: Result
+    visible: Run again
     timeout: 60000
+- assertVisible: "Stopped after .*"

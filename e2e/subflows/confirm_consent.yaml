@@ -1,0 +1,9 @@
+# Первый прогон — вопрос о разрешении владельца сервера
+appId: net.plumix.netbench
+---
+- extendedWaitUntil:
+    visible: Do you have permission for this test.*
+    timeout: 10000
+- tapOn:
+    text: Yes, run it
+    retryTapIfNoChange: true

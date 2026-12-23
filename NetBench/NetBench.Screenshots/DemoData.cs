@@ -15,7 +15,7 @@ internal sealed class DemoData
 
     public required IReadOnlyList<TestRunReport> History { get; init; }
 
-    /// <summary>Вчерашний прогон <see cref="Checkout"/> — эталон для кадра сравнения (desktop).</summary>
+    /// <summary>Вчерашний прогон <see cref="Checkout"/> — эталон для кадров сравнения.</summary>
     public required TestRunReport Baseline { get; init; }
 
     public static DemoData For(string culture)

@@ -1,5 +1,5 @@
 # Чистый старт: без сценариев, истории и согласия на прогоны. Первый запрос дерева доступности
-# включает семантику Plumix, поэтому ждём главный экран с запасом.
+# включает семантику Plumix, поэтому ждём с запасом форму нового теста (в списке ещё пусто).
 # retry: Android изредка убивает только что запущенный процесс по таймауту удаления старой задачи
 # («Killing … remove task» после clearState) — тогда окно остаётся пустым, и помогает новый запуск.
 appId: net.plumix.netbench
@@ -11,6 +11,6 @@ appId: net.plumix.netbench
           clearState: true
           stopApp: true
       - extendedWaitUntil:
-          visible: Quick test
+          visible: New test
           timeout: 30000
 - waitForAnimationToEnd

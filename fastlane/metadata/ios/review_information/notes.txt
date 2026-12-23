@@ -4,4 +4,4 @@ Safeguards against misuse: before the first run the app asks the user to confirm
 
 NSAllowsArbitraryLoads is enabled because developers test local and staging servers that are often served over plain http:// (for example http://192.168.1.10:8080); NSLocalNetworkUsageDescription covers targets on the local network. The app never loads web content and only contacts the address the user typed.
 
-How to test: tap "Quick test", enter https://httpbin.org/get (or any server you control), keep 10 users / 30 s and tap "Run". Confirm the "Test only your own servers" dialog. The result screen opens when the run finishes; "Share report" offers text, HTML, CSV and JSON.
+How to test: the app opens on "New test" (later: the "New test" button on the "Scenarios" screen). Enter https://httpbin.org/get (or any server you control), keep 10 users / 30 s and tap "Run". Confirm "Do you have permission for this test?" with "Yes, run it". When the run finishes, its result appears on the same screen; the "Share report" button offers text, HTML, CSV and JSON.

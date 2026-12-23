@@ -10,19 +10,21 @@ namespace NetBench.Features.Scenarios.Presentation.Mobile;
 /// Мобильный аналог desktop-ного <c>ScenarioListViewModel</c>: работает
 /// с тем же доменным <see cref="IScenarioRepository"/>, но состояние
 /// раздаёт по-Flutter'овски — через Cubit и иммутабельные снапшоты.
-/// Дополнительно следит за <see cref="IReportStore"/>, чтобы показывать
-/// чип последнего прогона на карточках.
+/// Дополнительно следит за <see cref="IReportStore"/>: в списке видно, чем кончился последний прогон,
+/// а несохранённые тесты существуют только в истории.
 /// </summary>
 public sealed class ScenarioListCubit : Cubit<ScenarioListState>
 {
     private readonly IScenarioRepository _repository;
     private readonly IReportStore _reports;
+    private readonly IBaselineStore _baselines;
 
-    public ScenarioListCubit(IScenarioRepository repository, IReportStore reports)
+    public ScenarioListCubit(IScenarioRepository repository, IReportStore reports, IBaselineStore baselines)
         : base(ScenarioListState.Initial)
     {
         _repository = repository;
         _reports = reports;
+        _baselines = baselines;
         _reports.Changed += OnReportsChanged;
     }
 
@@ -34,7 +36,7 @@ public sealed class ScenarioListCubit : Cubit<ScenarioListState>
 
     /// <summary>
     /// Перечитывает список, не сбрасывая экран в состояние загрузки:
-    /// pull-to-refresh рисует свой индикатор поверх уже показанных карточек.
+    /// pull-to-refresh рисует свой индикатор поверх уже показанных строк.
     /// </summary>
     public async Task RefreshAsync(CancellationToken ct = default)
     {
@@ -44,8 +46,7 @@ public sealed class ScenarioListCubit : Cubit<ScenarioListState>
             EmitSafe(new ScenarioListState(
                 ScenarioListStatus.Ready,
                 scenarios,
-                LastRuns: SnapshotLastRuns(),
-                Sessions: _reports.GetHistory()));
+                LastRuns: SnapshotLastRuns()));
         }
         catch (Exception ex)
         {
@@ -55,7 +56,7 @@ public sealed class ScenarioListCubit : Cubit<ScenarioListState>
 
     /// <summary>
     /// Создаёт или обновляет сценарий (по <see cref="LoadScenario.Id"/>): сначала запись
-    /// на диск, затем состояние — карточка появляется, только если сценарий сохранён.
+    /// на диск, затем состояние — строка появляется, только если сценарий сохранён.
     /// </summary>
     /// <returns><c>false</c>, если записать сценарий не удалось.</returns>
     public async Task<bool> SaveScenarioAsync(LoadScenario scenario, CancellationToken ct = default)
@@ -81,28 +82,34 @@ public sealed class ScenarioListCubit : Cubit<ScenarioListState>
     }
 
     /// <summary>
-    /// Убирает карточку из состояния сразу, до записи на диск: Dismissible уже отыграл
-    /// анимацию и ждёт, что его выкинут из дерева в этом же кадре. Если удалить файл
-    /// не вышло — перечитываем репозиторий, и карточка возвращается.
+    /// Удаляет сценарий или несохранённый тест вместе с его прогонами и эталоном. Из состояния строка уходит сразу,
+    /// до записи на диск: Dismissible уже отыграл анимацию и ждёт, что его выкинут из дерева в этом же кадре. Если
+    /// удалить файл не вышло — перечитываем репозиторий, и строка возвращается вместе с прогонами.
     /// </summary>
     /// <returns><c>false</c>, если сценарий удалить не удалось.</returns>
-    public async Task<bool> DeleteScenarioAsync(LoadScenario scenario, CancellationToken ct = default)
+    public async Task<bool> DeleteAsync(Guid scenarioId, CancellationToken ct = default)
     {
+        var isSaved = State.Scenarios.Any(s => s.Id == scenarioId);
         EmitSafe(State with
         {
-            Scenarios = State.Scenarios.Where(s => s.Id != scenario.Id).ToList(),
+            Scenarios = [.. State.Scenarios.Where(s => s.Id != scenarioId)],
+            LastRuns = State.LastRuns.Where(run => run.Key != scenarioId).ToDictionary(),
         });
 
         try
         {
-            await _repository.DeleteAsync(scenario.Id, ct);
-            return true;
+            if (isSaved)
+                await _repository.DeleteAsync(scenarioId, ct);
         }
         catch (Exception) when (!ct.IsCancellationRequested)
         {
             await RefreshAsync(CancellationToken.None);
             return false;
         }
+
+        _baselines.Clear(scenarioId);
+        _reports.Remove(scenarioId);
+        return true;
     }
 
     public override void Close()
@@ -111,9 +118,9 @@ public sealed class ScenarioListCubit : Cubit<ScenarioListState>
         base.Close();
     }
 
-    // Отчёт сохраняется на UI-потоке (см. TestRunCubit), но не полагаемся на это
+    // Отчёт сохраняется на UI-потоке (см. BenchCubit), но не полагаемся на это
     private void OnReportsChanged() => EventLoop.ScheduleMicrotask(
-        () => EmitSafe(State with { LastRuns = SnapshotLastRuns(), Sessions = _reports.GetHistory() }));
+        () => EmitSafe(State with { LastRuns = SnapshotLastRuns() }));
 
     private Dictionary<Guid, TestRunReport> SnapshotLastRuns() =>
         _reports.GetAll().ToDictionary(report => report.Scenario.Id);

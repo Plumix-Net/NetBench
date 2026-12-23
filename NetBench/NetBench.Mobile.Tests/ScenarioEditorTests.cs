@@ -1,64 +1,77 @@
 using Avalonia.Headless.XUnit;
-using NetBench.Features.Scenarios.Data;
 using NetBench.Localization;
 using NetBench.Mobile.Tests.Infrastructure;
-using Plumix.Rendering;
 using Xunit;
 
 namespace NetBench.Mobile.Tests;
 
+/// <summary>Правка сценария с его экрана: «Изменить» → форма → «Готово» или отмена.</summary>
 public sealed class ScenarioEditorTests
 {
     private static Strings En => Strings.Instance.Root;
 
     [AvaloniaFact]
-    public async Task NewScenario_Save_AddsCardToListAndRepository()
+    public async Task Done_SavesTheScenario_AndShowsItAtOnce()
     {
-        using var app = new MobileHarness();
-        Assert.True(app.HasLabel(En.Mobile.EmptyHint));
+        var scenario = TestData.Scenario();
+        using var app = await OpenEditorAsync(scenario);
 
-        app.Tap(En.Scenarios.New);
-        Assert.True(app.HasLabel(En.Mobile.NewScenarioTitle));
-        var fields = TextFields(app);
-        app.Tap(fields[0]);
-        app.Type("Checkout API");
-        app.Tap(fields[1]);
-        app.Type("api.example.com/checkout");
         app.Tap("POST");
         app.Tap("25");
-        app.Tap(En.Common.Save);
+        app.Tap(En.Mobile.Done);
+        await app.PumpUntilAsync(() => app.HasLabel(En.Mobile.Change), "the scenario is shown again");
 
-        // Домой, к новой карточке; хост показан без схемы
-        await app.PumpUntilAsync(() => app.HasLabel("Checkout API"), "the new card appears");
-        Assert.False(app.HasLabel(En.Mobile.EmptyHint));
-        Assert.True(app.HasLabel("api.example.com/checkout"));
-
-        var saved = Assert.Single(await new JsonScenarioRepository(ScenariosPath(app)).LoadAllAsync());
-        Assert.Equal("Checkout API", saved.Name);
-        Assert.Equal("https://api.example.com/checkout", saved.Target);
+        Assert.True(app.Shows($"POST {scenario.Target}"));
+        Assert.True(app.Shows(En.Mobile.UserCount(25)));
+        var saved = Assert.Single(await app.ReadScenariosAsync());
+        Assert.Equal(scenario.Id, saved.Id);
         Assert.Equal("POST", Assert.Single(saved.Requests).Method);
         Assert.Equal(25, saved.Load.ConcurrentUsers);
-        Assert.False(saved.IsQuickTest);
     }
 
     [AvaloniaFact]
-    public async Task Save_WithoutUrl_ShowsErrorAndKeepsEditorOpen()
+    public async Task ValueFromDesktop_IsOfferedAsOneMorePreset()
     {
-        using var app = new MobileHarness();
+        using var app = await OpenEditorAsync(TestData.Scenario(seconds: 20));
 
-        app.Tap(En.Scenarios.New);
-        app.Tap(TextFields(app)[0]);
-        app.Type("No target");
-        app.Tap(En.Common.Save);
-
-        Assert.True(app.HasLabel(En.Mobile.NewScenarioTitle));
-        Assert.Contains(app.Nodes(), node => node.Label.Contains(En.Shell.TargetRequired, StringComparison.Ordinal)
-            || node.Hint.Contains(En.Shell.TargetRequired, StringComparison.Ordinal));
-        Assert.Empty(await new JsonScenarioRepository(ScenariosPath(app)).LoadAllAsync());
+        Assert.True(app.GetByLabel(En.DurationLabel(TimeSpan.FromSeconds(20))).IsSelected());
     }
 
-    private static List<SemanticsNode> TextFields(MobileHarness app) =>
-        [.. app.Nodes().Where(node => node.Flags.HasFlag(SemanticsFlags.IsTextField)).OrderBy(node => node.GlobalRect.Top)];
+    [AvaloniaFact]
+    public async Task Cancel_WithEdits_AsksWhatToDo()
+    {
+        using var app = await OpenEditorAsync(TestData.Scenario());
+        app.Tap("25");
 
-    private static string ScenariosPath(MobileHarness app) => Path.Combine(app.DataDirectory, "scenarios");
+        app.Tap(En.Common.Cancel);
+        Assert.True(app.HasLabel(En.Scenarios.Editor.UnsavedTitle));
+        Assert.True(app.Shows(En.Bench.DiffUsers("50")));
+        app.Tap(En.Scenarios.Editor.KeepEditing);
+        Assert.True(app.GetByLabel("25").IsSelected());
+
+        app.Tap(En.Common.Cancel);
+        app.Tap(En.Scenarios.Editor.Discard);
+        Assert.True(app.HasLabel(En.Mobile.Change));
+        Assert.Equal(50, Assert.Single(await app.ReadScenariosAsync()).Load.ConcurrentUsers);
+    }
+
+    [AvaloniaFact]
+    public async Task Cancel_WithoutEdits_LeavesSilently()
+    {
+        using var app = await OpenEditorAsync(TestData.Scenario());
+
+        app.Tap(En.Common.Cancel);
+
+        Assert.False(app.HasLabel(En.Scenarios.Editor.UnsavedTitle));
+        Assert.True(app.HasLabel(En.Mobile.Change));
+    }
+
+    private static async Task<MobileHarness> OpenEditorAsync(Features.Scenarios.Domain.LoadScenario scenario)
+    {
+        var app = new MobileHarness(dataDirectory: await TestData.SeedAsync(scenario));
+        await app.PumpUntilAsync(() => app.HasLabel(scenario.Name), "the scenario is listed");
+        app.Tap(scenario.Name);
+        app.Tap(En.Mobile.Change);
+        return app;
+    }
 }

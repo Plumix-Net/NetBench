@@ -1,6 +1,6 @@
 using System.Globalization;
-using NetBench.Desktop.Controls;
 using Xunit;
+using NetBench.Features.Report.Domain;
 
 namespace NetBench.Tests;
 

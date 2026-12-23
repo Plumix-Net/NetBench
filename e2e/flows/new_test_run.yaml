@@ -1,0 +1,32 @@
+appId: net.plumix.netbench
+name: New test — check, consent, live run, stop, result, list
+tags: [run]
+---
+- runFlow: ../subflows/launch_clean.yaml
+- runFlow: ../subflows/fill_new_test.yaml
+# Один запрос без нагрузки: согласия не требует, в историю не попадает
+- tapOn:
+    text: Check
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "The server answered: 200 OK"
+    timeout: 20000
+- tapOn:
+    text: Start the run
+    retryTapIfNoChange: true
+- runFlow: ../subflows/confirm_consent.yaml
+- runFlow: ../subflows/stop_run.yaml
+- assertVisible: Untitled test
+# Цель отвечала: в ответах есть 200 («200 OK\n4,835\n99.9%»). Ноль ошибок не требуем —
+# python http.server с очередью на 5 соединений изредка отказывает под тысячей rps.
+# Скролл — Android отдаёт наружу только видимые узлы, а ответы ниже края экрана.
+- scrollUntilVisible:
+    element: "(?s)200 OK.*"
+- tapOn:
+    text: Back
+    retryTapIfNoChange: true
+# Тест виден в списке, хотя его и не сохраняли
+- extendedWaitUntil:
+    visible: Not saved
+    timeout: 10000
+- assertVisible: "(?s).*127\\.0\\.0\\.1.*"

@@ -4,6 +4,23 @@ Newest first. One line per user-visible change. On release the version section b
 notes and the desktop update notes (`scripts/release-notes.sh`); store "What's new" texts are written
 separately per language in `fastlane/metadata/ios/*/release_notes.txt`.
 
+## Unreleased
+- Mobile: a scenario is one screen — its request on top, then the live run and the result in the same place, then its
+  past runs. The separate monitor and result screens, the quick test and the scenario editor form are gone.
+- Mobile: tapping a scenario opens it instead of starting load right away.
+- Mobile: mark a run as the scenario's baseline and later runs are compared with it — a one-line verdict, the difference
+  per metric and the baseline's curve on the chart, live too.
+- Mobile: "Check" sends one request without load; request headers and body can be edited.
+- Mobile: a new test does not have to be named or saved to run. Unsaved tests stay in the list below the scenarios and
+  can be saved later together with their runs. On a clean install the app opens straight on a new test.
+- Mobile: when no request got a response, the result says why instead of showing zero latency and RPS.
+- Mobile: a past result shows which settings differed and can restore them. If the run stopped because the app went to
+  the background, the result says so later too.
+- Mobile: URL errors say what is wrong with the address; leaving a form with unsaved edits asks first.
+- Mobile: deleting a scenario also deletes its runs and baseline, and says so before.
+- Mobile: new look in both themes — tables and dividers instead of cards, sentence-case labels, colour only for the
+  run's data and errors. Large system fonts no longer cut off labels.
+
 ## v1.2.0
 - Desktop: a scenario is one screen — address and load on top, the result below, all its runs on the right; the
   separate editor, run and report pages are gone. A past run shows which settings differed and can restore them.

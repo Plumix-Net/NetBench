@@ -30,6 +30,19 @@ public sealed class InMemoryReportStore : IReportStore
         Changed?.Invoke();
     }
 
+    public void Remove(Guid scenarioId)
+    {
+        lock (_lock)
+        {
+            // Последний отчёт мог пережить свою запись в истории, поэтому смотрим на оба места.
+            var known = _latest.Remove(scenarioId);
+            if (_history.RemoveAll(report => report.Scenario.Id == scenarioId) == 0 && !known)
+                return;
+        }
+
+        Changed?.Invoke();
+    }
+
     public TestRunReport? GetLatest(Guid scenarioId)
     {
         lock (_lock)

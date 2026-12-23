@@ -60,28 +60,32 @@ foreach (var listing in Listing.All)
     using (var session = new ShotSession(Settings(ThemePreference.Light), data))
     {
         var strings = Strings.Instance.Root;
-        session.Tap(strings.Mobile.QuickTest);
-        session.Tap(strings.Mobile.TargetUrl);
+        session.Tap(strings.Bench.NewTest);
+        session.Tap(strings.Mobile.TestAddress);
         session.Type($"{DemoData.LanHost}/api/products");
-        Save(session, "quick_test");
+        Save(session, "new_test");
     }
 
     using (var session = new ShotSession(Settings(ThemePreference.Dark), data))
     {
         var strings = Strings.Instance.Root;
         session.Tap(data.Checkout.Name);
+        session.Tap(strings.Mobile.RunAgain);
         session.Wait(TimeSpan.FromSeconds(11));
-        Save(session, "monitor");
+        Save(session, "run");
 
-        session.Wait(data.Checkout.Load.Duration, until: () => session.Has(strings.Mobile.ResultTitle));
+        session.Wait(data.Checkout.Load.Duration, until: () => session.Has(strings.Mobile.RunAgain));
         session.Wait(TimeSpan.FromSeconds(1));
         Save(session, "result");
     }
 
     using (var session = new ShotSession(Settings(ThemePreference.Light), data))
     {
-        session.Tap(Strings.Instance.Root.Scenarios.Edit);
-        Save(session, "editor");
+        var strings = Strings.Instance.Root;
+        session.Tap(data.Checkout.Name);
+        session.Tap(strings.Bench.CheckAction);
+        session.Wait(TimeSpan.FromSeconds(5), until: () => session.Has(strings.Mobile.StartRun));
+        Save(session, "check");
     }
 }
 
@@ -105,17 +109,17 @@ internal sealed record Listing(string Culture, string AppStore, string GooglePla
         [
             "Load test your API right from your phone",
             "Enter a URL, pick users and duration",
-            "Watch RPS, p95 latency and errors live",
-            "Percentiles, status codes and a\u00A0shareable report",
-            "Save scenarios for the endpoints you test",
+            "Watch P95 latency, RPS and errors live",
+            "See what got worse since the\u00A0baseline",
+            "Check the request before you send load",
         ]),
         new("ru-RU", "ru", "ru-RU",
         [
             "Нагрузочный тест API прямо с\u00A0телефона",
             "Адрес, пользователи, длительность — и вперёд",
-            "RPS, p95 и\u00A0ошибки в\u00A0реальном времени",
-            "Перцентили, коды ответов и\u00A0отчёт для\u00A0отправки",
-            "Сценарии для\u00A0ваших эндпоинтов",
+            "P95, RPS и\u00A0ошибки в\u00A0реальном времени",
+            "Видно, что стало хуже эталона",
+            "Проверка запроса до\u00A0нагрузки",
         ]),
     ];
 }

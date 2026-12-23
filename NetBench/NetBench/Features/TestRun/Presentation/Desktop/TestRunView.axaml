@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:NetBench.Features.TestRun.Presentation.Desktop"
              xmlns:rep="using:NetBench.Features.Report.Presentation.Desktop"
+             xmlns:data="using:NetBench.Features.Report.Data"
              xmlns:ctrl="using:NetBench.Desktop.Controls"
              xmlns:l10n="using:NetBench.Localization"
              mc:Ignorable="d" d:DesignWidth="860" d:DesignHeight="800"
@@ -59,7 +60,7 @@
                 </Border>
                 <ItemsControl ItemsSource="{Binding StatusRows}">
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="rep:StatusRow">
+                        <DataTemplate x:DataType="data:StatusRow">
                             <Border Padding="0,7" BorderBrush="{DynamicResource GridLine}" BorderThickness="0,0,0,1">
                                 <Grid ColumnDefinitions="*,90,80">
                                     <TextBlock Grid.Column="0" Classes="body num" Classes.bad="{Binding IsError}" Text="{Binding CodeLabel}" />

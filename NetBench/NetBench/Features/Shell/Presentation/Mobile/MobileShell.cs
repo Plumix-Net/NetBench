@@ -47,6 +47,7 @@ internal sealed class MobileShellState : State<MobileShell>
 {
     private JsonScenarioRepository _scenarios = null!;
     private JsonReportStore _reports = null!;
+    private JsonBaselineStore _baselines = null!;
     private JsonAppSettingsStore _settings = null!;
     private readonly IPlatformServices _platform = PlatformServices.Current;
     private ReportSharer? _sharer;
@@ -58,6 +59,7 @@ internal sealed class MobileShellState : State<MobileShell>
         var directory = Widget.DataDirectory;
         _scenarios = new JsonScenarioRepository(directory is null ? null : Path.Combine(directory, "scenarios"));
         _reports = new JsonReportStore(directory is null ? null : Path.Combine(directory, "history.json"));
+        _baselines = new JsonBaselineStore(directory is null ? null : Path.Combine(directory, "baselines.json"));
         _settings = new JsonAppSettingsStore(directory is null ? null : Path.Combine(directory, "settings.json"));
 
         // Язык восстанавливаем до первого Build — иначе первый кадр мелькнёт на языке устройства.
@@ -99,6 +101,8 @@ internal sealed class MobileShellState : State<MobileShell>
                     value: _scenarios,
                     child: new RepositoryProvider<IReportStore>(
                         value: _reports,
+                        child: new RepositoryProvider<IBaselineStore>(
+                        value: _baselines,
                         child: new RepositoryProvider<IAppSettingsStore>(
                             value: _settings,
                             child: new RepositoryProvider<IPlatformServices>(
@@ -110,13 +114,14 @@ internal sealed class MobileShellState : State<MobileShell>
                                 {
                                     var cubit = new ScenarioListCubit(
                                         RepositoryProvider<IScenarioRepository>.ReadOf(providerContext),
-                                        RepositoryProvider<IReportStore>.ReadOf(providerContext));
+                                        RepositoryProvider<IReportStore>.ReadOf(providerContext),
+                                        RepositoryProvider<IBaselineStore>.ReadOf(providerContext));
                                     _ = cubit.LoadAsync();
                                     return cubit;
                                 },
                                 child: new AnnotatedRegion<SystemUiOverlayStyle>(
                                     value: SystemBarsStyle(isDark),
-                                    child: new Builder(appContext => BuildApp(appContext, palette)))))))))));
+                                    child: new Builder(appContext => BuildApp(appContext, palette))))))))))));
     }
 
     /// <summary>

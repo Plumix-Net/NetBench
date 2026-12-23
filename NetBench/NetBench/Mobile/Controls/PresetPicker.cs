@@ -3,15 +3,16 @@ using Plumix.Material;
 using Plumix.Rendering;
 using Plumix.UI;
 using Plumix.Widgets;
+using Colors = Plumix.Material.Colors;
 
 namespace NetBench.Mobile.Controls;
 
 /// <summary>
-/// Ряд взаимоисключающих пресетов (число пользователей, длительность): равные ячейки,
-/// выбранная подсвечена акцентом RPS. Пресеты вместо свободного ввода держат нагрузку
-/// в пределах MobileLoadLimits и не требуют клавиатуры.
+/// Ряд взаимоисключающих вариантов (метод, пользователи, длительность). Готовые варианты вместо свободного ввода
+/// держат нагрузку в пределах MobileLoadLimits и не требуют клавиатуры.
 /// </summary>
 public sealed class PresetPicker<T>(
+    string title,
     IReadOnlyList<T> values,
     T selected,
     Func<T, string> label,
@@ -22,12 +23,20 @@ public sealed class PresetPicker<T>(
         var palette = NetBenchTheme.PaletteOf(context);
         var comparer = EqualityComparer<T>.Default;
 
-        return new Row(
-            spacing: 8,
+        return new Column(
+            crossAxisAlignment: CrossAxisAlignment.Stretch,
+            spacing: 6,
             children:
             [
-                .. values.Select(Widget (value) => new Expanded(
-                    BuildCell(palette, label(value), comparer.Equals(value, selected), () => onSelected(value)))),
+                new FieldLabel(title),
+                new Container(
+                    decoration: new BoxDecoration(Color: palette.BgPanel, BorderRadius: BorderRadius.Circular(10)),
+                    child: new Row(
+                        children:
+                        [
+                            .. values.Select(Widget (value) => new Expanded(
+                                BuildCell(palette, label(value), comparer.Equals(value, selected), () => onSelected(value)))),
+                        ])),
             ]);
     }
 
@@ -41,7 +50,7 @@ public sealed class PresetPicker<T>(
             selected: isSelected,
             inMutuallyExclusiveGroup: true,
             child: new Material(
-                color: isSelected ? palette.RpsTint : palette.BgCard,
+                color: isSelected ? (palette.IsDark ? palette.BgSelected : palette.BgBase) : Colors.Transparent,
                 borderRadius: radius,
                 child: new InkWell(
                     onTap: isSelected ? null : onTap,
@@ -53,20 +62,17 @@ public sealed class PresetPicker<T>(
                         padding: EdgeInsets.Symmetric(horizontal: 4, vertical: 8),
                         decoration: new BoxDecoration(
                             BorderRadius: radius,
-                            Border: Border.All(
-                                isSelected ? palette.Rps : palette.Border,
-                                width: isSelected ? 1.5 : 1)),
+                            Border: Border.All(isSelected ? palette.BorderStrong : Colors.Transparent)),
                         // Крупный шрифт: подпись ужимается под ячейку, а не обрезается («1 min» → «1»)
                         // и не рвётся по буквам («DELE/TE»)
                         child: new FittedBox(
                             fit: BoxFit.ScaleDown,
                             child: new Text(
                                 text,
-                                style: new TextStyle(
-                                    FontSize: 14,
-                                    FontWeight: isSelected ? FontWeight.Bold : FontWeight.W500,
-                                    Color: isSelected ? palette.Rps : palette.Text,
-                                    FontFamily: NetBenchFonts.Mono),
+                                style: NetBenchText.Number(
+                                    15,
+                                    isSelected ? palette.Text : palette.TextMid,
+                                    isSelected ? FontWeight.W600 : FontWeight.Normal),
                                 textAlign: TextAlign.Center,
                                 maxLines: 1))))));
     }

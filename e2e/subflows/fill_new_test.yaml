@@ -1,0 +1,13 @@
+# Форма нового теста (на чистой установке открыта сразу): ${TARGET} с самой лёгкой нагрузкой —
+# 1 пользователь, 5 минут, останавливает флоу. Пресеты — до ввода адреса: экранная клавиатура закрывает ряды.
+appId: net.plumix.netbench
+---
+- tapOn:
+    text: "1"
+    retryTapIfNoChange: true
+- tapOn:
+    text: 5 min
+    retryTapIfNoChange: true
+- tapOn:
+    id: request_url
+- inputText: ${TARGET}
