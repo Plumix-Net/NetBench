@@ -47,7 +47,9 @@ Build number считает fastlane: следующий после послед
 во всех треках Play. Задать вручную — `NETBENCH_BUILD_NUMBER` или `build_number:` у лейна.
 
 Ручной запуск workflow (Actions → Release → Run workflow) — та же цепочка для текущей версии с выбором
-платформ. Локально — те же лейны: `bundle exec fastlane ios beta`, `… android internal`, `… ios metadata`,
+платформ. Релиз части платформ — только так, без тега: `gh workflow run release.yml --ref main -f ios=false
+-f android=false` — desktop и Mac App Store. Тег при этом создаст публикация черновика; workflow увидит, что релиз
+уже вышел, и ничего не соберёт. Локально — те же лейны: `bundle exec fastlane ios beta`, `… android internal`, `… ios metadata`,
 `… android metadata` (ключи — из `fastlane/.env`).
 
 Ruby для fastlane — версия из `.ruby-version` (на Mac: `brew install ruby`). Гемы — в `vendor/bundle`

@@ -5,7 +5,6 @@ notes and the desktop update notes (`scripts/release-notes.sh`); store "What's n
 separately per language in `fastlane/metadata/ios/*/release_notes.txt`.
 
 ## v1.2.0
-- Android and iOS: updated to the stable Plumix 3.47.0.
 - Desktop: a scenario is one screen — address and load on top, the result below, all its runs on the right; the
   separate editor, run and report pages are gone. A past run shows which settings differed and can restore them.
 - Desktop: mark a run as the scenario's baseline and every new run is compared with it — a one-line verdict, the

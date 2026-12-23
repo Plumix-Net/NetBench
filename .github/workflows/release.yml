@@ -44,6 +44,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       desktop_matrix: ${{ steps.desktop.outputs.matrix }}
+      published: ${{ steps.published.outputs.published }}
     steps:
       - uses: actions/checkout@v4
 
@@ -79,10 +80,26 @@ jobs:
             exit 1
           fi
 
+      # Публикация черновика (релиз из ручного запуска, например только desktop) сама создаёт тег, а тег — этот
+      # workflow. Релиз уже вышел: собирать его заново и выгружать в сторы остальные платформы нельзя.
+      - name: Already published?
+        id: published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          published=false
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            drafts=$(gh release list --limit 100 --json tagName,isDraft --jq ".[] | select(.tagName == \"v$VERSION\") | .isDraft")
+            if [[ "$drafts" == false ]]; then published=true; fi
+          fi
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+          [[ "$published" == false ]] || echo "::notice::Release v$VERSION is already published — nothing to build"
+
       # Черновик релиза создаём здесь, один раз: desktop-джобы матрицы дописывают в него свои файлы
       # (vpk upload --merge находит релиз по имени), а не создают параллельно несколько черновиков.
       - name: Draft GitHub Release
-        if: github.event_name == 'push' || inputs.desktop
+        if: steps.published.outputs.published != 'true' && (github.event_name == 'push' || inputs.desktop)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
@@ -104,7 +121,7 @@ jobs:
 
   ios:
     needs: version
-    if: github.event_name == 'push' || inputs.ios
+    if: needs.version.outputs.published != 'true' && (github.event_name == 'push' || inputs.ios)
     runs-on: xcode-27
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -153,7 +170,7 @@ jobs:
   # тексты и скриншоты macOS-версии. Отправка на ревью — вручную (store/README.md).
   mac-appstore:
     needs: version
-    if: github.event_name == 'push' || inputs.macappstore
+    if: needs.version.outputs.published != 'true' && (github.event_name == 'push' || inputs.macappstore)
     runs-on: xcode-27
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -201,7 +218,7 @@ jobs:
 
   android:
     needs: version
-    if: github.event_name == 'push' || inputs.android
+    if: needs.version.outputs.published != 'true' && (github.event_name == 'push' || inputs.android)
     runs-on: ubuntu-latest
     env:
       PLAY_JSON_KEY: ${{ secrets.PLAY_JSON_KEY }}
@@ -244,7 +261,7 @@ jobs:
 
   desktop:
     needs: version
-    if: github.event_name == 'push' || inputs.desktop
+    if: needs.version.outputs.published != 'true' && (github.event_name == 'push' || inputs.desktop)
     # Список RID и раннеров — в джобе version (Desktop matrix).
     strategy:
       fail-fast: false
