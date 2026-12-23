@@ -54,15 +54,21 @@ public sealed class LoadEngine : IAsyncDisposable
         if (!TargetUrl.IsValid(scenario.Target))
             throw new ArgumentException($"Target is not an absolute http(s) URL: '{scenario.Target}'", nameof(scenario));
 
+        // Сценарий дальше живёт своей жизнью (его правят и сохраняют), а прогон и отчёт — с копией.
+        scenario = scenario.Snapshot();
+
         _cts = CancellationTokenSource.CreateLinkedTokenSource(externalToken);
         var token = _cts.Token;
         var startedAt = DateTime.UtcNow;
+        var startTimestamp = Stopwatch.GetTimestamp();
         // Время прогона — с его старта, а не с создания движка.
         _aggregator = new StatisticsAggregator();
 
         _consumerTask = Task.Run(ConsumeResultsAsync);
 
-        var statsTask = Task.Run(() => EmitStatsAsync(token), token);
+        // Без токена у Task.Run: «Стоп» сразу после старта отменил бы задачу до запуска, и её ожидание
+        // в finally бросило бы исключение раньше, чем собран отчёт.
+        var statsTask = Task.Run(() => EmitStatsAsync(token), CancellationToken.None);
 
         try
         {
@@ -70,18 +76,41 @@ public sealed class LoadEngine : IAsyncDisposable
         }
         finally
         {
+            // До своей отмены ниже. Отмена после дедлайна — уже не досрочная: нагрузка отработала целиком.
+            var stoppedEarly = token.IsCancellationRequested &&
+                               Stopwatch.GetElapsedTime(startTimestamp) < scenario.Load.Duration;
+
             _channel.Writer.TryComplete();
             await (_consumerTask ?? Task.CompletedTask).ConfigureAwait(false);
 
             await _cts.CancelAsync().ConfigureAwait(false);
             await statsTask.ConfigureAwait(false);
 
-            var report = _aggregator.BuildReport(scenario, startedAt);
+            var report = _aggregator.BuildReport(scenario, startedAt, stoppedEarly);
             RunCompleted?.Invoke(report);
         }
     }
 
     public void Stop() => _cts?.Cancel();
+
+    /// <summary>Ответы по кодам на этот момент — для живого экрана: снапшоты их не носят, чтобы не раздувать хронику.</summary>
+    public IReadOnlyList<StatusCodeBucket> CurrentStatusCodes() => _aggregator.StatusCodes();
+
+    /// <summary>
+    /// Каждый шаг по одному разу, без нагрузки, — проверить адрес, заголовки и тело до прогона.
+    /// Битый запрос не прерывает проверку: результат есть у каждого шага, в том же порядке.
+    /// </summary>
+    public async Task<IReadOnlyList<RequestResult>> CheckStepsAsync(LoadScenario scenario, CancellationToken token = default)
+    {
+        if (!TargetUrl.IsValid(scenario.Target))
+            throw new ArgumentException($"Target is not an absolute http(s) URL: '{scenario.Target}'", nameof(scenario));
+
+        var steps = StepsOf(scenario.Snapshot());
+        var results = new List<RequestResult>(steps.Count);
+        foreach (var step in steps)
+            results.Add(await ExecuteStepAsync(scenario.Target, step, token).ConfigureAwait(false));
+        return results;
+    }
 
     private async Task RunLoadAsync(LoadScenario scenario, CancellationToken token)
     {
@@ -104,6 +133,10 @@ public sealed class LoadEngine : IAsyncDisposable
             if (rampUpDelay > 0)
                 await Task.Delay(rampUpDelay, token).ConfigureAwait(false);
 
+            // Разгон длиннее прогона: срок вышел — остальным начинать уже незачем.
+            if (Stopwatch.GetTimestamp() >= deadline)
+                break;
+
             var workerIndex = i;
             tasks.Add(Task.Run(() => WorkerAsync(scenario, deadline, workerIndex, token), token));
         }
@@ -111,14 +144,15 @@ public sealed class LoadEngine : IAsyncDisposable
         await Task.WhenAll(tasks).ConfigureAwait(false);
     }
 
-    private static readonly RequestStep _defaultStep = new() { Method = "GET", Path = "/" };
+    private static readonly List<RequestStep> _defaultSteps = [new RequestStep { Method = "GET", Path = "/" }];
+
+    /// <summary>Сценарий без шагов — валидный случай: просто бьём GET'ом в сам Target.</summary>
+    private static List<RequestStep> StepsOf(LoadScenario scenario) =>
+        scenario.Requests.Count > 0 ? scenario.Requests : _defaultSteps;
 
     private async Task WorkerAsync(LoadScenario scenario, long deadlineTimestamp, int workerIndex, CancellationToken token)
     {
-        // Сценарий без шагов — валидный случай: просто бьём GET'ом в сам Target.
-        IReadOnlyList<RequestStep> steps = scenario.Requests.Count > 0
-            ? scenario.Requests
-            : [_defaultStep];
+        var steps = StepsOf(scenario);
 
         _aggregator.IncrementActiveUsers();
         try
@@ -155,24 +189,13 @@ public sealed class LoadEngine : IAsyncDisposable
 
     private async Task<RequestResult> ExecuteStepAsync(string target, RequestStep step, CancellationToken token)
     {
-        // Path "/" или пустой — значит бить в Target как есть (пользователь мог
-        // указать в Target полный URL с путём); иначе приклеиваем path к базе.
-        var url = step.Path is "" or "/"
-            ? target
-            : target.TrimEnd('/') + step.Path;
+        var url = TargetUrl.Combine(target, step.Path);
         var startNs = MonotonicClock.NowNanoseconds();
 
         _aggregator.IncrementActiveConnections();
         try
         {
-            using var request = new HttpRequestMessage(new HttpMethod(step.Method), url);
-
-            foreach (var (key, value) in step.Headers)
-                request.Headers.TryAddWithoutValidation(key, value);
-
-            if (step.Body is not null)
-                request.Content = new StringContent(step.Body,
-                    System.Text.Encoding.UTF8, "application/json");
+            using var request = StepRequest.Create(step, url);
 
             // ResponseHeadersRead + чтение потока в буфер из пула: тело считается, но не копится
             // целиком в памяти (ResponseContentRead буферизовал бы каждый ответ).

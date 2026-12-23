@@ -63,5 +63,7 @@ public sealed class RunConsentTests
             Assert.False(string.IsNullOrWhiteSpace(message));
             return Task.FromResult(answer);
         }
+
+        public Task<DialogChoice> AskAsync(DialogQuestion question) => throw new NotSupportedException();
     }
 }

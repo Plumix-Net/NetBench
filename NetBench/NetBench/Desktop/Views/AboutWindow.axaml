@@ -6,14 +6,14 @@
         Width="400" SizeToContent="Height"
         CanResize="False" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource BgPanel}"
+        Background="{DynamicResource BgBase}"
         FontFamily="{DynamicResource UiFont}">
     <StackPanel Margin="32,28,32,24" Spacing="6" HorizontalAlignment="Stretch">
         <Image Source="/Assets/netbench.ico" Width="72" Height="72" HorizontalAlignment="Center" Margin="0,0,0,8" />
         <TextBlock Text="{Binding Root.App.Title, Source={x:Static l10n:Strings.Instance}}"
-                   FontSize="20" FontWeight="ExtraBold" Foreground="{DynamicResource TextHi}"
+                   FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Text}"
                    HorizontalAlignment="Center" />
-        <TextBlock x:Name="VersionText" Classes="mono" FontSize="12"
+        <TextBlock x:Name="VersionText" Classes="num" FontSize="12"
                    Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" />
         <TextBlock Text="{Binding Root.About.Description, Source={x:Static l10n:Strings.Instance}}"
                    TextWrapping="Wrap" TextAlignment="Center" LineHeight="20"
@@ -33,7 +33,7 @@
                     Content="{Binding Root.About.SourceCode, Source={x:Static l10n:Strings.Instance}}" />
         </WrapPanel>
 
-        <TextBlock Text="© 2026 Plumix-Net" FontSize="11" Foreground="{DynamicResource TextFaint}"
+        <TextBlock Text="© 2026 Plumix-Net" FontSize="11" Foreground="{DynamicResource TextDim}"
                    HorizontalAlignment="Center" Margin="0,16,0,0" />
     </StackPanel>
 </Window>

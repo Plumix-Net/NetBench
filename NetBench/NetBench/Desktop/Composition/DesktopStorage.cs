@@ -17,4 +17,7 @@ public sealed record DesktopStorage(string? Root)
 
     /// <summary>История прогонов; <c>null</c> — по умолчанию (<see cref="Features.TestRun.Data.JsonReportStore"/>).</summary>
     public string? HistoryPath => Root is null ? null : Path.Combine(Root, "history.json");
+
+    /// <summary>Эталоны сценариев; <c>null</c> — по умолчанию (<see cref="Features.TestRun.Data.JsonBaselineStore"/>).</summary>
+    public string? BaselinesPath => Root is null ? null : Path.Combine(Root, "baselines.json");
 }

@@ -6,11 +6,11 @@ using Avalonia.Threading;
 using NetBench.Desktop;
 using NetBench.Desktop.Composition;
 using NetBench.Desktop.Views;
-using NetBench.Features.Report.Presentation.Desktop;
 using NetBench.Features.Scenarios.Data;
 using NetBench.Features.Settings.Data;
 using NetBench.Features.Settings.Domain;
 using NetBench.Features.Shell.Presentation.Desktop;
+using NetBench.Features.TestRun.Domain;
 using NetBench.Localization;
 using NetBench.Screenshots;
 using SkiaSharp;
@@ -58,18 +58,19 @@ foreach (var listing in MacListing.All)
         session.Wait(TimeSpan.FromSeconds(11));
         Save(session, "monitor");
 
-        session.Wait(data.Checkout.Load.Duration, until: () => session.Shell.CurrentPage is ReportViewModel);
+        session.Wait(data.Checkout.Load.Duration, until: () => session.Shell.IsReportOpen);
         session.Wait(TimeSpan.FromSeconds(1));
         Save(session, "report");
 
-        ((ReportViewModel)session.Shell.CurrentPage!).CompareCommand.Execute(null);
+        session.CompareWith(data.Baseline);
         session.Wait(TimeSpan.FromSeconds(1));
         Save(session, "compare");
     }
 
     using (var session = new DesktopSession(data, dark: false))
     {
-        session.Shell.Sidebar.EditScenarioCommand.Execute(session.Scenario(data.Scenarios[1].Name));
+        session.Shell.Sidebar.SelectedScenario = session.Scenario(data.Scenarios[1].Name);
+        session.Shell.ToggleRequestCommand.Execute(null);
         session.Wait(TimeSpan.FromSeconds(1));
         Save(session, "editor");
     }
@@ -92,14 +93,14 @@ internal sealed record MacListing(string Culture, string AppStore, string[] Capt
         [
             "Watch RPS, p95 latency and errors live",
             "Percentiles, status codes and exports",
-            "Compare scenarios side by side",
+            "Compare every run with your baseline",
             "Scenarios with ramp-up, think time and steps",
         ]),
         new("ru-RU", "ru",
         [
             "RPS, p95 и ошибки в реальном времени",
             "Перцентили, коды ответов и экспорт",
-            "Сравнение сценариев бок о\u00A0бок",
+            "Сравнение каждого прогона с\u00A0эталоном",
             "Сценарии с разгоном, паузами и шагами",
         ]),
     ];
@@ -117,6 +118,7 @@ internal sealed class DesktopSession : IDisposable
 
     private readonly string _directory;
     private readonly MainWindow _window;
+    private readonly Composition _composition;
 
     public DesktopSession(DemoData data, bool dark)
     {
@@ -130,11 +132,11 @@ internal sealed class DesktopSession : IDisposable
 
         Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
 
-        var composition = new Composition(storage);
+        _composition = new Composition(storage);
         foreach (var report in data.History.Reverse())
-            composition.Reports.Save(report);
+            _composition.Reports.Save(report);
 
-        Shell = composition.Root;
+        Shell = _composition.Root;
         _window = new MainWindow { DataContext = Shell, Width = Width, Height = Height };
         _window.Show();
         _window.SetRenderScaling(Scale);
@@ -145,6 +147,14 @@ internal sealed class DesktopSession : IDisposable
 
     public NetBench.Features.Scenarios.Presentation.Desktop.ScenarioViewModel Scenario(string name) =>
         Shell.Sidebar.Scenarios.First(s => s.Model.Name == name);
+
+    /// <summary>Сделать прогон эталоном — открытый отчёт сразу сравнивается с ним.</summary>
+    public void CompareWith(TestRunReport baseline)
+    {
+        _composition.Baselines.Set(baseline);
+        Shell.Bench!.RefreshRuns();
+        Shell.Bench.Report!.ResetComparison();
+    }
 
     /// <summary>Крутит диспетчер и кадры: прогон идёт в реальном времени на пуле потоков.</summary>
     public void Wait(TimeSpan duration, Func<bool>? until = null)

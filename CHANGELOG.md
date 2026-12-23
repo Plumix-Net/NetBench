@@ -4,7 +4,33 @@ Newest first. One line per user-visible change. On release the version section b
 notes and the desktop update notes (`scripts/release-notes.sh`); store "What's new" texts are written
 separately per language in `fastlane/metadata/ios/*/release_notes.txt`.
 
-## Unreleased
+## v1.2.0
+- Android and iOS: updated to the stable Plumix 3.47.0.
+- Desktop: a scenario is one screen — address and load on top, the result below, all its runs on the right; the
+  separate editor, run and report pages are gone. A past run shows which settings differed and can restore them.
+- Desktop: mark a run as the scenario's baseline and every new run is compared with it — a one-line verdict, the
+  difference per metric and the baseline's curve in gray on the charts, live too. Any two runs can be compared; when
+  their conditions differ, NetBench lists what differed and does not rate the difference. Replaces the comparison page.
+- Desktop: request headers and body for every step, HEAD and OPTIONS, and "Check" — each step sent once, without load.
+- Desktop: New test (⌘N) opens ready to type an address, offers recent requests, and does not have to be saved to run.
+- Desktop: scenario search and Duplicate; the list shows how each scenario's last run ended.
+- Desktop: response codes are listed one by one with their names, during the run too.
+- A ramp-up longer than the run no longer makes the run last longer than its duration.
+- Stopping a run right after its start no longer loses its report.
+- Desktop: new look in both themes — neutral surfaces instead of cards, sentence-case labels, and colour only where it
+  means something: the run's data and errors.
+- Desktop: charts have axes, a grid and a tooltip with the value under the pointer; the time axis spans the whole
+  planned run, so it shows how much is left. Runs longer than a minute no longer lose the start of the chart.
+- Desktop: the report charts requests per second next to P95 latency. The exported HTML follows the reader's
+  light or dark theme.
+- Desktop: deleting a scenario asks first.
+- Desktop: leaving unsaved edits or a run in progress — by picking another scenario, creating or running one, or
+  closing the window — asks what to do instead of silently dropping them. A run stopped by closing the window is saved.
+- Desktop: editing a scenario no longer rewrites its past reports — each report keeps the URL, load and steps it ran with.
+- Desktop: Run in the scenario list starts what is typed on the open scenario's screen, like the Run button there.
+- A run stopped before its time is marked as stopped ("2.0 of 20 s") in the report and exports.
+- Desktop: the report's P95 chart shows latency per interval, as during the run, so spikes no longer disappear.
+- A step path without a leading slash (`orders`) goes to the target host instead of being glued to its name.
 
 ## v1.1.1
 - Android and iOS: native builds (Native AOT) — about half the download size and a faster start.

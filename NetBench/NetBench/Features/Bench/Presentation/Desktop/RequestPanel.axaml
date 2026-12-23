@@ -1,0 +1,146 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:NetBench.Features.Bench.Presentation.Desktop"
+             xmlns:sc="using:NetBench.Features.Scenarios.Presentation.Desktop"
+             xmlns:ctrl="using:NetBench.Desktop.Controls"
+             xmlns:l10n="using:NetBench.Localization"
+             mc:Ignorable="d" d:DesignWidth="1208" d:DesignHeight="640"
+             x:Class="NetBench.Features.Bench.Presentation.Desktop.RequestPanel"
+             x:DataType="vm:BenchViewModel">
+
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="224,*,252">
+
+            <!-- Шаги по порядку -->
+            <Border Grid.Column="0" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+                <Grid RowDefinitions="Auto,*,Auto" Margin="16,18,14,12">
+                    <TextBlock Classes="sechead" Text="{Binding Root.Bench.Steps, Source={x:Static l10n:Strings.Instance}}" Margin="8,0,0,8" />
+                    <ListBox Grid.Row="1" Classes="rows steps" ItemsSource="{Binding Editor.Requests}"
+                             SelectedItem="{Binding Editor.SelectedStep}" AutomationProperties.Name="{Binding Root.Bench.Steps, Source={x:Static l10n:Strings.Instance}}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="sc:RequestStepViewModel">
+                                <Grid ColumnDefinitions="58,*">
+                                    <TextBlock Grid.Column="0" Text="{Binding Method}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Text}" Margin="0,1,0,0" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Classes="mono" Text="{Binding PathLabel}" Foreground="{DynamicResource Text}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="sub" Classes.bad="{Binding HasHeaderError}" Text="{Binding Summary}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Button Grid.Row="2" Classes="link" Margin="0,8,0,0" Content="{Binding Root.Bench.AddStep, Source={x:Static l10n:Strings.Instance}}"
+                            Command="{Binding Editor.AddRequestCommand}" />
+                </Grid>
+            </Border>
+
+            <!-- Выбранный шаг -->
+            <ScrollViewer Grid.Column="1">
+                <ContentControl Content="{Binding Editor.SelectedStep}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="sc:RequestStepViewModel">
+                            <StackPanel Margin="24,18,24,20">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                    <TextBlock Classes="sechead" Text="{Binding Title}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="link" Margin="0,-5,-8,-5" Content="{Binding Root.Bench.RemoveStep, Source={x:Static l10n:Strings.Instance}}"
+                                            Command="{Binding $parent[UserControl].((vm:BenchViewModel)DataContext).Editor.RemoveRequestCommand}"
+                                            CommandParameter="{Binding}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="104,8,*">
+                                    <ComboBox Grid.Column="0" HorizontalAlignment="Stretch"
+                                              ItemsSource="{x:Static sc:ScenarioEditorViewModel.HttpMethods}"
+                                              SelectedItem="{Binding Method}"
+                                              AutomationProperties.Name="{Binding Root.Bench.Method, Source={x:Static l10n:Strings.Instance}}" />
+                                    <TextBox Grid.Column="2" Classes="mono" Text="{Binding Path}"
+                                             PlaceholderText="{Binding Root.Scenarios.Editor.PathPlaceholder, Source={x:Static l10n:Strings.Instance}}"
+                                             AutomationProperties.Name="{Binding Root.Bench.Path, Source={x:Static l10n:Strings.Instance}}" />
+                                </Grid>
+                                <TextBlock Text="{Binding FullAddressText}" FontSize="12" Margin="0,7,0,0" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextDim}" />
+
+                                <TextBlock Classes="sechead" Text="{Binding Root.Bench.Headers, Source={x:Static l10n:Strings.Instance}}" Margin="0,22,0,8" />
+                                <ItemsControl ItemsSource="{Binding Headers}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="sc:RequestHeaderViewModel">
+                                            <StackPanel Margin="0,0,0,8">
+                                                <Grid ColumnDefinitions="*,8,*,4,Auto">
+                                                    <TextBox Grid.Column="0" Classes="mono" Classes.invalid="{Binding HasError}"
+                                                             Text="{Binding Name}" PlaceholderText="{Binding Root.Bench.HeaderName, Source={x:Static l10n:Strings.Instance}}"
+                                                             AutomationProperties.Name="{Binding Root.Bench.HeaderName, Source={x:Static l10n:Strings.Instance}}" />
+                                                    <TextBox Grid.Column="2" Classes="mono" Text="{Binding Value}"
+                                                             PlaceholderText="{Binding Root.Bench.HeaderValue, Source={x:Static l10n:Strings.Instance}}"
+                                                             AutomationProperties.Name="{Binding Root.Bench.HeaderValue, Source={x:Static l10n:Strings.Instance}}" />
+                                                    <Button Grid.Column="4" Classes="sact" VerticalAlignment="Center"
+                                                            ToolTip.Tip="{Binding Root.Bench.RemoveHeader, Source={x:Static l10n:Strings.Instance}}" AutomationProperties.Name="{Binding Root.Bench.RemoveHeader, Source={x:Static l10n:Strings.Instance}}"
+                                                            Command="{Binding $parent[ItemsControl].((sc:RequestStepViewModel)DataContext).RemoveHeaderCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <Path Data="M1,1 L9,9 M9,1 L1,9" Width="9" Height="9"
+                                                              Stroke="{Binding $parent[Button].Foreground}"
+                                                              StrokeThickness="1.4" StrokeLineCap="Round" />
+                                                    </Button>
+                                                </Grid>
+                                                <TextBlock Classes="err" Text="{Binding Error}" Margin="0,5,0,0" TextWrapping="Wrap"
+                                                           IsVisible="{Binding HasError}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Classes="link" Margin="-8,0,0,0" Content="{Binding Root.Bench.AddHeader, Source={x:Static l10n:Strings.Instance}}" Command="{Binding AddHeaderCommand}" />
+
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,18,0,8">
+                                    <TextBlock Classes="sechead" Text="{Binding Root.Bench.Body, Source={x:Static l10n:Strings.Instance}}" />
+                                    <TextBlock Grid.Column="1" Classes="num" FontSize="12" Text="{Binding BodySizeText}"
+                                               Foreground="{DynamicResource TextDim}" />
+                                </Grid>
+                                <TextBox Classes="mono" Text="{Binding Body}" AcceptsReturn="True" AcceptsTab="False"
+                                         MinHeight="150" MaxHeight="420" VerticalContentAlignment="Top"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                         AutomationProperties.Name="{Binding Root.Bench.Body, Source={x:Static l10n:Strings.Instance}}" />
+                                <TextBlock Text="{Binding Root.Bench.BodyHint, Source={x:Static l10n:Strings.Instance}}" FontSize="12" Margin="0,7,0,0" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextDim}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+            </ScrollViewer>
+
+            <!-- Нагрузка и пробный запрос -->
+            <Border Grid.Column="2" BorderBrush="{DynamicResource Border}" BorderThickness="1,0,0,0">
+                <ScrollViewer>
+                    <StackPanel Margin="20,18,20,20">
+                        <TextBlock Classes="sechead" Text="{Binding Root.Bench.Load, Source={x:Static l10n:Strings.Instance}}" Margin="0,0,0,10" />
+                        <ctrl:LineChart Height="120" Points="{Binding Editor.LoadPoints}" Span="{Binding Editor.DurationSeconds}"
+                                        AutomationProperties.Name="{Binding Root.Bench.Load, Source={x:Static l10n:Strings.Instance}}" />
+                        <TextBlock Text="{Binding Editor.LoadText}" TextWrapping="Wrap" Margin="0,10,0,0"
+                                   Foreground="{DynamicResource TextMid}" />
+
+                        <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Margin="0,18" />
+
+                        <TextBlock Classes="sechead" Text="{Binding Root.Bench.Check, Source={x:Static l10n:Strings.Instance}}" />
+                        <TextBlock Text="{Binding Root.Bench.CheckHint, Source={x:Static l10n:Strings.Instance}}" TextWrapping="Wrap" Margin="0,6,0,10"
+                                   Foreground="{DynamicResource TextMid}" />
+                        <Button Classes="ghost" Content="{Binding Root.Bench.CheckAction, Source={x:Static l10n:Strings.Instance}}" Command="{Binding CheckStepsCommand}" />
+                        <TextBlock Classes="body num" Classes.bad="{Binding IsCheckError}" Text="{Binding CheckText}" TextWrapping="Wrap"
+                                   Margin="0,10,0,0" IsVisible="{Binding CheckText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Итог прошлого прогона под рукой, пока правят запрос -->
+        <Border Grid.Row="1" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="24,12"
+                IsVisible="{Binding HasRuns}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Classes="sechead num" Text="{Binding LastRunText}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
+                <Button Grid.Column="1" Classes="ghost" Content="{Binding Root.Bench.ShowResult, Source={x:Static l10n:Strings.Instance}}" Command="{Binding ToggleRequestPanelCommand}" />
+            </Grid>
+        </Border>
+    </Grid>
+
+</UserControl>

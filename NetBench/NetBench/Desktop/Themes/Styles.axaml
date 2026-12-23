@@ -1,45 +1,42 @@
 <!-- Общие стили NetBench поверх FluentTheme: типографическая шкала и варианты контролов. -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:NetBench.Desktop.Controls">
 
     <!-- ======== Типографика (классы TextBlock) ======== -->
     <Style Selector="TextBlock.h1">
-        <Setter Property="FontSize" Value="22" />
-        <Setter Property="FontWeight" Value="ExtraBold" />
-        <Setter Property="Foreground" Value="{DynamicResource TextHi}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
     <Style Selector="TextBlock.h2">
-        <Setter Property="FontSize" Value="16" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="{DynamicResource TextHi}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
     <Style Selector="TextBlock.body">
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <!-- Числа: одинаковая ширина цифр, чтобы колонки стояли ровно. Моноширинный (mono) — только для адресов. -->
+    <Style Selector="TextBlock.num">
+        <Setter Property="FontFeatures" Value="tnum" />
     </Style>
     <Style Selector="TextBlock.mono">
         <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="FontWeight" Value="Medium" />
     </Style>
     <Style Selector="TextBlock.label">
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="LetterSpacing" Value="0.6" />
-        <Setter Property="Foreground" Value="{DynamicResource TextMid}" />
-    </Style>
-    <Style Selector="TextBlock.crumbs">
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMid}" />
     </Style>
     <Style Selector="TextBlock.sechead">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="LetterSpacing" Value="0.6" />
-        <Setter Property="Foreground" Value="{DynamicResource TextMid}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
     <Style Selector="TextBlock.hi">
-        <Setter Property="Foreground" Value="{DynamicResource TextHi}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
     <Style Selector="TextBlock.mid">
         <Setter Property="Foreground" Value="{DynamicResource TextMid}" />
@@ -54,57 +51,60 @@
 
     <!-- ======== Кнопки ======== -->
     <Style Selector="Button">
-        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontWeight" Value="Medium" />
     </Style>
 
     <!-- Основная (Run/акцент) -->
     <Style Selector="Button.run">
-        <Setter Property="Background" Value="{DynamicResource Rps}" />
-        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
-        <Setter Property="Padding" Value="18,9" />
+        <Setter Property="Background" Value="{DynamicResource Primary}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
+        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.run:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource RpsHover}" />
-        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+        <Setter Property="Background" Value="{DynamicResource PrimaryHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
     </Style>
     <Style Selector="Button.run:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource RpsHover}" />
-        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+        <Setter Property="Background" Value="{DynamicResource PrimaryHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
     </Style>
     <Style Selector="Button.run:disabled /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource BgCardHover}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextFaint}" />
+        <Setter Property="Background" Value="{DynamicResource BgSelected}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
     </Style>
 
-    <!-- Опасная (Stop) -->
-    <Style Selector="Button.stop">
-        <Setter Property="Background" Value="{DynamicResource Error}" />
-        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
-        <Setter Property="Padding" Value="18,9" />
-    </Style>
-    <Style Selector="Button.stop:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource ErrorHover}" />
-        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
-    </Style>
-    <Style Selector="Button.stop:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource ErrorHover}" />
-        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
-    </Style>
-
-    <!-- Вторичная (ghost) -->
+    <!-- Вторичная -->
     <Style Selector="Button.ghost">
-        <Setter Property="Background" Value="{DynamicResource BgCard}" />
+        <Setter Property="Background" Value="{DynamicResource BgField}" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="18,9" />
+        <Setter Property="Padding" Value="14,7" />
     </Style>
     <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource BgCardHover}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextHi}" />
+        <Setter Property="Background" Value="{DynamicResource BgHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
+    </Style>
+    <Style Selector="Button.ghost:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BgSelected}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+
+    <!-- Вторичная, которая теряет данные: удалить, не сохранять, остановить и уйти -->
+    <Style Selector="Button.ghost.destructive">
+        <Setter Property="Foreground" Value="{DynamicResource Error}" />
+    </Style>
+    <Style Selector="Button.ghost.destructive:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ErrorBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource Error}" />
+    </Style>
+    <Style Selector="Button.ghost.destructive:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ErrorBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource Error}" />
     </Style>
 
     <!-- Малые иконки-действия в сайдбаре -->
@@ -112,76 +112,67 @@
         <Setter Property="Width" Value="22" />
         <Setter Property="Height" Value="22" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="Background" Value="{DynamicResource Border}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource TextMid}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.sact:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource BgCardHover}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextHi}" />
+        <Setter Property="Background" Value="{DynamicResource BgHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
     <Style Selector="Button.sact.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource DangerHover}" />
+        <Setter Property="Background" Value="{DynamicResource ErrorBg}" />
         <Setter Property="Foreground" Value="{DynamicResource Error}" />
     </Style>
 
-    <!-- Кнопка-переключатель темы -->
-    <Style Selector="Button.themebtn">
-        <Setter Property="Width" Value="32" />
-        <Setter Property="Height" Value="32" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="CornerRadius" Value="7" />
-        <Setter Property="Background" Value="{DynamicResource BgCard}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Foreground" Value="{DynamicResource TextMid}" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
+    <!-- Действие текстом, без рамки: «Дублировать», «Добавить шаг» -->
+    <Style Selector="Button.link">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="CornerRadius" Value="5" />
     </Style>
-    <Style Selector="Button.themebtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource BgCardHover}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextHi}" />
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BgHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
-
-    <!-- «+ Новый сценарий» внизу сайдбара -->
-    <Style Selector="Button.newbtn">
-        <Setter Property="Background" Value="{DynamicResource BgCardHover}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Foreground" Value="{DynamicResource TextMid}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="0,11" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Style Selector="Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BgSelected}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
-    <Style Selector="Button.newbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource Border}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextHi}" />
+    <Style Selector="Button.link:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
+    </Style>
+    <!-- Сочетание клавиш рядом с подписью -->
+    <Style Selector="TextBlock.keys">
+        <Setter Property="Opacity" Value="0.65" />
+        <Setter Property="FontWeight" Value="Normal" />
     </Style>
 
     <!-- ======== Поля ввода ======== -->
     <Style Selector="TextBox">
-        <Setter Property="Background" Value="{DynamicResource BgCard}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextHi}" />
-        <Setter Property="CaretBrush" Value="{DynamicResource TextHi}" />
+        <Setter Property="Background" Value="{DynamicResource BgField}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Text}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="7" />
-        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="10,7" />
         <Setter Property="MinHeight" Value="0" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="SelectionBrush" Value="{DynamicResource SelectionBorder}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource TextSelection}" />
     </Style>
     <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
-        <Setter Property="Background" Value="{DynamicResource BgCard}" />
+        <Setter Property="Background" Value="{DynamicResource BgField}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
     </Style>
     <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-        <Setter Property="Background" Value="{DynamicResource BgCard}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Rps}" />
+        <Setter Property="Background" Value="{DynamicResource BgField}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Text}" />
     </Style>
     <Style Selector="TextBox.mono">
         <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
@@ -198,7 +189,7 @@
     </Style>
 
     <Style Selector="ComboBox">
-        <Setter Property="Background" Value="{DynamicResource BgCard}" />
+        <Setter Property="Background" Value="{DynamicResource BgField}" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -206,42 +197,124 @@
         <Setter Property="Padding" Value="10,7" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontWeight" Value="Medium" />
     </Style>
     <Style Selector="ComboBox:pointerover /template/ Border#Background">
-        <Setter Property="Background" Value="{DynamicResource BgCardHover}" />
+        <Setter Property="Background" Value="{DynamicResource BgHover}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
     </Style>
 
+    <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BgSelected}" />
+    </Style>
+    <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BgSelected}" />
+    </Style>
+
     <Style Selector="NumericUpDown">
-        <Setter Property="Background" Value="{DynamicResource BgCard}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextHi}" />
+        <Setter Property="Background" Value="{DynamicResource BgField}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="7" />
-        <Setter Property="FontSize" Value="15" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
         <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <!-- Компактное число в строке нагрузки: без стрелок (работают ↑ и ↓), единица внутри поля -->
+    <Style Selector="NumericUpDown.compact">
+        <Setter Property="ShowButtonSpinner" Value="False" />
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="NumericUpDown.compact /template/ TextBox#PART_TextBox">
+        <Setter Property="Padding" Value="9,6,4,6" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MinWidth" Value="0" />
+    </Style>
+
+    <!-- Поля внутри общей рамки: метод и адрес -->
+    <Style Selector="Border.joined">
+        <Setter Property="Background" Value="{DynamicResource BgField}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.joined:focus-within">
+        <Setter Property="BorderBrush" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="Border.joined.invalid">
+        <Setter Property="BorderBrush" Value="{DynamicResource Error}" />
+    </Style>
+    <Style Selector="Border.joined TextBox">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="12,9" />
+    </Style>
+    <!-- Фон и рамка — у общей обёртки: свои перекрыли бы её скруглённый край -->
+    <Style Selector="Border.joined TextBox /template/ Border#PART_BorderElement, Border.joined TextBox:pointerover /template/ Border#PART_BorderElement, Border.joined TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.joined ComboBox">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- Название сценария: выглядит заголовком, правится на месте -->
+    <Style Selector="TextBox.title">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="7,4" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="TextBox.title:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
+    </Style>
+    <Style Selector="TextBox.title:focus">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource TextDim}" />
+    </Style>
+
+    <!-- На границе диапазона стрелка просто гаснет, без серой плашки Fluent -->
+    <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BorderStrong}" />
     </Style>
 
     <!-- ======== Сайдбар (строки сценариев) ======== -->
     <Style Selector="ListBox.scenarios">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Padding" Value="10" />
+        <Setter Property="Padding" Value="8" />
     </Style>
     <Style Selector="ListBox.scenarios ListBoxItem">
-        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="Padding" Value="10,7" />
         <Setter Property="Margin" Value="0,0,0,2" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="6" />
     </Style>
     <Style Selector="ListBox.scenarios ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource BgCardHover}" />
+        <Setter Property="Background" Value="{DynamicResource BgHover}" />
     </Style>
     <Style Selector="ListBox.scenarios ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource SelectionBg}" />
+        <Setter Property="Background" Value="{DynamicResource BgSelected}" />
     </Style>
     <Style Selector="ListBox.scenarios ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource SelectionBg}" />
+        <Setter Property="Background" Value="{DynamicResource BgSelected}" />
+    </Style>
+    <Style Selector="ListBox.scenarios TextBlock.sub">
+        <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
+    </Style>
+    <Style Selector="ListBox.scenarios ListBoxItem:selected TextBlock.sub">
+        <Setter Property="Foreground" Value="{DynamicResource TextMid}" />
+    </Style>
+    <Style Selector="ListBox.scenarios ListBoxItem TextBlock.sub.bad">
+        <Setter Property="Foreground" Value="{DynamicResource Error}" />
     </Style>
     <!-- Кнопки-действия строки видны только при наведении -->
     <Style Selector="ListBox.scenarios ListBoxItem StackPanel.sacts">
@@ -251,30 +324,66 @@
         <Setter Property="IsVisible" Value="True" />
     </Style>
 
-    <!-- ======== Прогресс ======== -->
-    <Style Selector="ProgressBar.slim">
-        <Setter Property="Height" Value="6" />
-        <Setter Property="MinHeight" Value="6" />
-        <Setter Property="CornerRadius" Value="100" />
-        <Setter Property="Background" Value="{DynamicResource Border}" />
-        <Setter Property="Foreground" Value="{DynamicResource Rps}" />
+    <!-- ======== Таблицы со строками, которые выбирают: прогоны, шаги, недавние запросы ======== -->
+    <Style Selector="ListBox.rows">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem">
+        <Setter Property="Padding" Value="8,8" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GridLine}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="ListBox.rows.steps ListBoxItem">
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Margin" Value="0,0,0,2" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BgHover}" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BgSelected}" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BgSelected}" />
+    </Style>
+    <!-- Пояснение в строке: на выделении TextDim не хватает контраста -->
+    <Style Selector="ListBox.rows TextBlock.sub">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected TextBlock.sub">
+        <Setter Property="Foreground" Value="{DynamicResource TextMid}" />
+    </Style>
+    <!-- Плохое значение: доля ошибок от 5 %, коды 4xx/5xx -->
+    <Style Selector="TextBlock.bad">
+        <Setter Property="Foreground" Value="{DynamicResource Error}" />
     </Style>
 
-    <!-- Пульсирующая точка «Запись» -->
-    <Style Selector="Ellipse.recdot">
-        <Style.Animations>
-            <Animation Duration="0:0:1.2" IterationCount="Infinite">
-                <KeyFrame Cue="0%">
-                    <Setter Property="Opacity" Value="1" />
-                </KeyFrame>
-                <KeyFrame Cue="50%">
-                    <Setter Property="Opacity" Value="0.25" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="Opacity" Value="1" />
-                </KeyFrame>
-            </Animation>
-        </Style.Animations>
+    <!-- Метка линии: цветная — открытый прогон, серая — тот, с которым сравниваем -->
+    <Style Selector="Border.mark">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Background" Value="{DynamicResource Data}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.mark.other">
+        <Setter Property="Background" Value="{DynamicResource TextDim}" />
+    </Style>
+
+    <!-- ======== График ======== -->
+    <Style Selector="ctrl|LineChart">
+        <Setter Property="Stroke" Value="{DynamicResource Data}" />
+        <Setter Property="ReferenceStroke" Value="{DynamicResource TextDim}" />
+        <Setter Property="GridBrush" Value="{DynamicResource GridLine}" />
+        <Setter Property="AxisBrush" Value="{DynamicResource Border}" />
+        <Setter Property="LabelBrush" Value="{DynamicResource TextDim}" />
+        <Setter Property="TextBrush" Value="{DynamicResource Text}" />
+        <Setter Property="SurfaceBrush" Value="{DynamicResource BgBase}" />
     </Style>
 
 </Styles>

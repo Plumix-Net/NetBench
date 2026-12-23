@@ -1,0 +1,268 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:NetBench.Features.Bench.Presentation.Desktop"
+             xmlns:sc="using:NetBench.Features.Scenarios.Presentation.Desktop"
+             xmlns:rep="using:NetBench.Features.Report.Presentation.Desktop"
+             xmlns:shell="using:NetBench.Features.Shell.Presentation.Desktop"
+             xmlns:svc="using:NetBench.Desktop.Services"
+             xmlns:l10n="using:NetBench.Localization"
+             mc:Ignorable="d" d:DesignWidth="1208" d:DesignHeight="900"
+             x:Class="NetBench.Features.Bench.Presentation.Desktop.BenchView"
+             x:DataType="vm:BenchViewModel">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <Border Grid.Row="0" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+            <Panel>
+
+                <!-- Шапка: имя, адрес и нагрузка -->
+                <StackPanel Margin="24,12,24,14" IsVisible="{Binding !IsRunning}">
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Grid.Column="0" Classes="title" Margin="-8,0,16,0"
+                                 HorizontalAlignment="Left" MinWidth="160"
+                                 Text="{Binding Editor.Name}"
+                                 PlaceholderText="{Binding Editor.NamePlaceholder}"
+                                 AutomationProperties.Name="{Binding Root.Scenarios.Editor.Name, Source={x:Static l10n:Strings.Instance}}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="0,0,-8,0">
+                            <Button Classes="link" Content="{Binding Root.Bench.Revert, Source={x:Static l10n:Strings.Instance}}" Command="{Binding Editor.CancelCommand}"
+                                    IsVisible="{Binding Editor.HasSavedEdits}" />
+                            <Button Classes="link" Content="{Binding Root.Common.Save, Source={x:Static l10n:Strings.Instance}}" Command="{Binding Editor.SaveCommand}"
+                                    IsVisible="{Binding Editor.HasSavedEdits}" />
+                            <Button Classes="link" Content="{Binding Root.Bench.SaveAsScenario, Source={x:Static l10n:Strings.Instance}}" Command="{Binding Editor.SaveCommand}"
+                                    IsVisible="{Binding !Scenario.IsSaved}" />
+                            <Button Classes="link" IsVisible="{Binding HasReport}"
+                                    AutomationProperties.Name="{Binding Root.Bench.Export, Source={x:Static l10n:Strings.Instance}}">
+                                <Button.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <MenuItem Header="{Binding Root.Menu.ExportHtml, Source={x:Static l10n:Strings.Instance}}" Command="{Binding Report.ExportHtmlCommand}" />
+                                        <MenuItem Header="{Binding Root.Menu.ExportCsv, Source={x:Static l10n:Strings.Instance}}" Command="{Binding Report.ExportCsvCommand}" />
+                                        <MenuItem Header="{Binding Root.Menu.ExportJson, Source={x:Static l10n:Strings.Instance}}" Command="{Binding Report.ExportJsonCommand}" />
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <TextBlock Text="{Binding Root.Bench.Export, Source={x:Static l10n:Strings.Instance}}" />
+                                    <Path Data="M0,0 L4,4 L8,0" Stroke="{Binding $parent[Button].Foreground}"
+                                          StrokeThickness="1.3" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="link" Content="{Binding Root.Bench.Duplicate, Source={x:Static l10n:Strings.Instance}}" IsVisible="{Binding Scenario.IsSaved}"
+                                    Command="{Binding $parent[shell:ShellView].((shell:ShellViewModel)DataContext).DuplicateCommand, FallbackValue={x:Null}}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,8,Auto" Margin="0,8,0,0">
+                        <Border Grid.Column="0" Classes="joined" Classes.invalid="{Binding Editor.ShowTargetError}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Grid.Column="0" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="0,0,1,0">
+                                    <Panel>
+                                        <ComboBox Width="98" VerticalAlignment="Stretch"
+                                                  IsVisible="{Binding Editor.IsSingleRequest}"
+                                                  ItemsSource="{x:Static sc:ScenarioEditorViewModel.HttpMethods}"
+                                                  SelectedItem="{Binding Editor.FirstStep.Method}"
+                                                  AutomationProperties.Name="{Binding Root.Bench.Method, Source={x:Static l10n:Strings.Instance}}" />
+                                        <TextBlock Text="{Binding Root.Bench.SharedAddress, Source={x:Static l10n:Strings.Instance}}" Margin="14,0" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextMid}"
+                                                   IsVisible="{Binding Editor.HasSeveralSteps}" />
+                                    </Panel>
+                                </Border>
+                                <TextBox Grid.Column="1" Name="AddressBox" Classes="mono"
+                                         Text="{Binding Editor.Target}" KeyDown="OnAddressKeyDown"
+                                         PlaceholderText="{Binding Root.Bench.AddressPlaceholder, Source={x:Static l10n:Strings.Instance}}"
+                                         AutomationProperties.Name="{Binding Root.Bench.Address, Source={x:Static l10n:Strings.Instance}}" />
+                            </Grid>
+                        </Border>
+                        <Button Grid.Column="2" Classes="run" VerticalAlignment="Stretch" Command="{Binding RunCommand}"
+                                AutomationProperties.Name="{Binding Root.Common.Run, Source={x:Static l10n:Strings.Instance}}">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                <TextBlock Text="{Binding Root.Common.Run, Source={x:Static l10n:Strings.Instance}}" />
+                                <TextBlock Classes="keys" Text="{x:Static svc:Shortcuts.Run}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBlock Classes="err" Margin="0,6,0,0" Text="{Binding Editor.TargetError}"
+                               IsVisible="{Binding Editor.ShowTargetError}" />
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                        <WrapPanel Grid.Column="0">
+                    <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,0,20,0">
+                        <TextBlock Text="{Binding Root.Bench.Users, Source={x:Static l10n:Strings.Instance}}" VerticalAlignment="Center" Foreground="{DynamicResource TextMid}" />
+                        <NumericUpDown Classes="compact" Width="62" Value="{Binding Editor.ConcurrentUsers}" Minimum="1" Maximum="10000"
+                                       Increment="1" FormatString="0"
+                                       AutomationProperties.Name="{Binding Root.Bench.Users, Source={x:Static l10n:Strings.Instance}}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,0,20,0">
+                        <TextBlock Text="{Binding Root.Bench.Duration, Source={x:Static l10n:Strings.Instance}}" VerticalAlignment="Center" Foreground="{DynamicResource TextMid}" />
+                        <NumericUpDown Classes="compact" Width="68" Value="{Binding Editor.DurationSeconds}" Minimum="1" Maximum="3600"
+                                       Increment="1" FormatString="0"
+                                       AutomationProperties.Name="{Binding Root.Bench.Duration, Source={x:Static l10n:Strings.Instance}}">
+                                   <NumericUpDown.InnerRightContent>
+                                       <TextBlock Text="{Binding Root.Common.SecondsShort, Source={x:Static l10n:Strings.Instance}}" Foreground="{DynamicResource TextDim}"
+                                                  VerticalAlignment="Center" Margin="0,0,9,0" />
+                                   </NumericUpDown.InnerRightContent>
+                               </NumericUpDown>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,0,20,0">
+                        <TextBlock Text="{Binding Root.Bench.RampUp, Source={x:Static l10n:Strings.Instance}}" VerticalAlignment="Center" Foreground="{DynamicResource TextMid}" />
+                        <NumericUpDown Classes="compact" Width="64" Value="{Binding Editor.RampUpSeconds}" Minimum="0" Maximum="600"
+                                       Increment="1" FormatString="0"
+                                       AutomationProperties.Name="{Binding Root.Bench.RampUp, Source={x:Static l10n:Strings.Instance}}">
+                                   <NumericUpDown.InnerRightContent>
+                                       <TextBlock Text="{Binding Root.Common.SecondsShort, Source={x:Static l10n:Strings.Instance}}" Foreground="{DynamicResource TextDim}"
+                                                  VerticalAlignment="Center" Margin="0,0,9,0" />
+                                   </NumericUpDown.InnerRightContent>
+                               </NumericUpDown>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,0,20,0">
+                        <TextBlock Text="{Binding Root.Bench.Pause, Source={x:Static l10n:Strings.Instance}}" VerticalAlignment="Center" Foreground="{DynamicResource TextMid}" />
+                        <NumericUpDown Classes="compact" Width="82" Value="{Binding Editor.ThinkTimeMs}" Minimum="0" Maximum="60000"
+                                       Increment="50" FormatString="0"
+                                       AutomationProperties.Name="{Binding Root.Bench.Pause, Source={x:Static l10n:Strings.Instance}}">
+                                   <NumericUpDown.InnerRightContent>
+                                       <TextBlock Text="{Binding Root.Common.MillisecondsShort, Source={x:Static l10n:Strings.Instance}}" Foreground="{DynamicResource TextDim}"
+                                                  VerticalAlignment="Center" Margin="0,0,9,0" />
+                                   </NumericUpDown.InnerRightContent>
+                               </NumericUpDown>
+                    </StackPanel>
+                        </WrapPanel>
+                        <Button Grid.Column="1" Classes="link" Margin="0,0,-8,0" VerticalAlignment="Center"
+                                Command="{Binding ToggleRequestPanelCommand}"
+                                AutomationProperties.Name="{Binding Editor.RequestPanelLabel}">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <TextBlock Text="{Binding Editor.RequestPanelLabel}" />
+                                <Panel VerticalAlignment="Center">
+                                    <Path Data="M0,0 L4,4 L8,0" Stroke="{Binding $parent[Button].Foreground}"
+                                          StrokeThickness="1.3" IsVisible="{Binding !IsRequestPanelOpen}" />
+                                    <Path Data="M0,4 L4,0 L8,4" Stroke="{Binding $parent[Button].Foreground}"
+                                          StrokeThickness="1.3" IsVisible="{Binding IsRequestPanelOpen}" />
+                                </Panel>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Та же шапка во время прогона: настройки уже не поменять, нужна только остановка -->
+                <Grid ColumnDefinitions="*,Auto" Margin="24,14" IsVisible="{Binding IsRunning}">
+                    <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,16,0">
+                        <TextBlock Classes="h2" Text="{Binding Editor.HeaderText}" TextTrimming="CharacterEllipsis" />
+                        <Grid ColumnDefinitions="Auto,16,*">
+                            <TextBlock Grid.Column="0" Classes="mono" Text="{Binding RunningAddress}" MaxWidth="560"
+                                       Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="2" Text="{Binding RunningLoad}" FontSize="13"
+                                       Foreground="{DynamicResource TextMid}" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="ghost" VerticalAlignment="Center" Command="{Binding StopCommand}"
+                            AutomationProperties.Name="{Binding Root.Common.Stop, Source={x:Static l10n:Strings.Instance}}">
+                        <StackPanel Orientation="Horizontal" Spacing="9">
+                            <TextBlock Text="{Binding Root.Common.Stop, Source={x:Static l10n:Strings.Instance}}" />
+                            <TextBlock Classes="keys" Text="{x:Static svc:Shortcuts.Stop}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Panel>
+        </Border>
+
+        <!-- Шаги, заголовки и тело -->
+        <vm:RequestPanel Grid.Row="1" IsVisible="{Binding IsRequestPanelVisible}" />
+
+        <!-- Результат выбранного прогона, справа — все прогоны -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" IsVisible="{Binding IsResultVisible}">
+            <ContentControl Grid.Column="0" Content="{Binding Result}" />
+            <Border Grid.Column="1" Width="324" BorderBrush="{DynamicResource Border}" BorderThickness="1,0,0,0">
+                <Grid RowDefinitions="Auto,*" Margin="16,20,16,0">
+                    <StackPanel Grid.Row="0">
+                        <Grid ColumnDefinitions="*,Auto" Margin="8,0,0,8">
+                            <TextBlock Grid.Column="0" Classes="sechead" Text="{Binding Root.Bench.Runs, Source={x:Static l10n:Strings.Instance}}" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="link" Padding="8,2" Margin="0,-3" Content="{Binding BaselineAction}"
+                                    Command="{Binding ToggleBaselineCommand}"
+                                    IsVisible="{Binding CanToggleBaseline}"
+                                    ToolTip.Tip="{Binding Root.Bench.BaselineHint, Source={x:Static l10n:Strings.Instance}}" />
+                        </Grid>
+                        <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="8,0,8,6">
+                            <Grid ColumnDefinitions="*,50,44,54">
+                                <TextBlock Grid.Column="0" Classes="label" Text="{Binding Root.Bench.When, Source={x:Static l10n:Strings.Instance}}" />
+                                <TextBlock Grid.Column="1" Classes="label" Text="{Binding Root.Common.Rps, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="2" Classes="label" Text="{Binding Root.Common.P95, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="3" Classes="label" Text="{Binding Root.Common.Errors, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="1">
+                        <StackPanel>
+                            <ListBox Classes="rows" ItemsSource="{Binding Runs}" SelectedItem="{Binding SelectedRun}"
+                                     AutomationProperties.Name="{Binding Root.Bench.Runs, Source={x:Static l10n:Strings.Instance}}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:RunRow">
+                                        <StackPanel Spacing="2">
+                                            <Grid ColumnDefinitions="*,50,44,54">
+                                                <DockPanel Grid.Column="0">
+                                                    <Border DockPanel.Dock="Right" Classes="mark" IsVisible="{Binding IsCompared}" />
+                                                    <Border DockPanel.Dock="Right" Classes="mark other" IsVisible="{Binding IsOther}" />
+                                                    <TextBlock Classes="body num" Text="{Binding When}" TextTrimming="CharacterEllipsis" />
+                                                </DockPanel>
+                                                <TextBlock Grid.Column="1" Classes="body num" Text="{Binding RpsText}" HorizontalAlignment="Right" />
+                                                <TextBlock Grid.Column="2" Classes="body num" Text="{Binding P95Text}" HorizontalAlignment="Right" />
+                                                <TextBlock Grid.Column="3" Classes="body num" Classes.bad="{Binding IsError}"
+                                                           Text="{Binding ErrorsText}" HorizontalAlignment="Right" />
+                                            </Grid>
+                                            <TextBlock Classes="sub num" Text="{Binding Note}" IsVisible="{Binding HasNote}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Прогонов ещё нет: подсказка, а в новом тесте — недавние запросы -->
+        <ScrollViewer Grid.Row="1" IsVisible="{Binding IsEmptyVisible}">
+            <StackPanel Margin="24,20">
+                <TextBlock Classes="h1" Text="{Binding EmptyTitle}" />
+                <TextBlock Text="{Binding EmptyHint}" Foreground="{DynamicResource TextMid}" Margin="0,6,0,16" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding HasRecentRequests}">
+                    <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="8,0,8,6">
+                        <Grid ColumnDefinitions="*,120,140,64,64,72">
+                            <TextBlock Grid.Column="0" Classes="label" Text="{Binding Root.Bench.Address, Source={x:Static l10n:Strings.Instance}}" />
+                            <TextBlock Grid.Column="1" Classes="label" Text="{Binding Root.Bench.When, Source={x:Static l10n:Strings.Instance}}" />
+                            <TextBlock Grid.Column="2" Classes="label" Text="{Binding Root.Bench.LoadColumn, Source={x:Static l10n:Strings.Instance}}" />
+                            <TextBlock Grid.Column="3" Classes="label" Text="{Binding Root.Common.Rps, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="4" Classes="label" Text="{Binding Root.Common.P95, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="5" Classes="label" Text="{Binding Root.Common.Errors, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding RecentRequests}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RecentRequest">
+                                <Border BorderBrush="{DynamicResource GridLine}" BorderThickness="0,0,0,1">
+                                    <Button Classes="link" Padding="8,9" CornerRadius="0"
+                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                            Command="{Binding $parent[UserControl].((vm:BenchViewModel)DataContext).UseRecentCommand}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding AddressText}">
+                                        <Grid ColumnDefinitions="*,120,140,64,64,72">
+                                            <TextBlock Grid.Column="0" Classes="mono" Text="{Binding AddressText}" FontWeight="Normal"
+                                                       TextTrimming="CharacterEllipsis" Margin="0,0,16,0" ToolTip.Tip="{Binding AddressText}" />
+                                            <TextBlock Grid.Column="1" Classes="body num" FontWeight="Normal" Text="{Binding When}" />
+                                            <TextBlock Grid.Column="2" Classes="body num" FontWeight="Normal" Text="{Binding LoadText}" />
+                                            <TextBlock Grid.Column="3" Classes="body num" FontWeight="Normal" Text="{Binding RpsText}" HorizontalAlignment="Right" />
+                                            <TextBlock Grid.Column="4" Classes="body num" FontWeight="Normal" Text="{Binding P95Text}" HorizontalAlignment="Right" />
+                                            <TextBlock Grid.Column="5" Classes="body num" FontWeight="Normal" Classes.bad="{Binding IsError}"
+                                                       Text="{Binding ErrorsText}" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Button>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+    </Grid>
+
+</UserControl>

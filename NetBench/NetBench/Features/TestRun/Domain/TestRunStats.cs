@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using NetBench.Features.Scenarios.Domain;
+
 namespace NetBench.Features.TestRun.Domain;
 
 public sealed class TestRunStats
@@ -18,6 +20,13 @@ public sealed class TestRunStats
     /// время «до ошибки соединения» — не время ответа сервера.
     /// </summary>
     public long RespondedRequests { get; init; }
+
+    /// <summary>
+    /// Есть ли что показывать в задержках. У отчётов, записанных до появления <see cref="RespondedRequests"/>,
+    /// поле равно 0, но задержки посчитаны — их узнаём по ненулевому максимуму.
+    /// </summary>
+    [JsonIgnore]
+    public bool HasLatency => RespondedRequests > 0 || LatencyMaxMs > 0;
 
     public double LatencyP50Ms { get; init; }
     public double LatencyP95Ms { get; init; }
@@ -45,9 +54,17 @@ public sealed class TestRunStats
 
 public sealed class TestRunReport
 {
+    /// <summary>Настройки на момент запуска (<see cref="LoadScenario.Snapshot"/>), а не текущий сценарий.</summary>
     public LoadScenario Scenario { get; init; } = null!;
     public DateTime StartedAt { get; init; }
     public DateTime FinishedAt { get; init; }
+
+    /// <summary>
+    /// Прогон остановлен раньше заданной длительности — пользователем или самим движком. В истории,
+    /// записанной до появления поля, — <c>false</c>: причину остановки там не узнать.
+    /// </summary>
+    public bool StoppedEarly { get; init; }
+
     public TestRunStats Summary { get; init; } = null!;
     public IReadOnlyList<StatusCodeBucket> StatusCodes { get; init; } = [];
 
@@ -56,6 +73,23 @@ public sealed class TestRunReport
 
     /// <summary>Снапшоты статистики по ходу прогона (~4/с) — для графиков в отчёте.</summary>
     public IReadOnlyList<TestRunStats> Timeline { get; init; } = [];
+
+    /// <summary>Тот же прогон, прочитанный с диска, — другой объект; узнаём по сценарию и времени начала.</summary>
+    public bool IsSameRun(TestRunReport other) =>
+        Scenario.Id == other.Scenario.Id && StartedAt == other.StartedAt;
+
+    /// <summary>Копия с другой хроникой: на диск она не идёт или идёт отдельно. Новое поле — добавить и сюда.</summary>
+    public TestRunReport WithTimeline(IReadOnlyList<TestRunStats> timeline) => new()
+    {
+        Scenario = Scenario,
+        StartedAt = StartedAt,
+        FinishedAt = FinishedAt,
+        StoppedEarly = StoppedEarly,
+        Summary = Summary,
+        StatusCodes = StatusCodes,
+        Errors = Errors,
+        Timeline = timeline,
+    };
 }
 
 public sealed class StatusCodeBucket

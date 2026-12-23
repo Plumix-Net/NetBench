@@ -27,4 +27,17 @@ public static class TargetUrl
         url = IsValid(trimmed) ? trimmed : null;
         return url is not null;
     }
+
+    /// <summary>
+    /// Адрес запроса шага. Пустой путь или «/» — бить в Target как есть (в нём может быть полный
+    /// URL с путём). Слеш перед путём можно не писать: без него «orders» приклеился бы к имени
+    /// хоста и нагрузка ушла бы на чужой сервер.
+    /// </summary>
+    public static string Combine(string target, string? path) => path switch
+    {
+        null or "" or "/" => target,
+        ['/', ..] => target.TrimEnd('/') + path,
+        ['?', ..] => target + path,
+        _ => $"{target.TrimEnd('/')}/{path}",
+    };
 }

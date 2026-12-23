@@ -1,3 +1,4 @@
+using System.Globalization;
 using NetBench.Desktop.Controls;
 using NetBench.Features.Report.Data;
 using NetBench.Features.TestRun.Domain;
@@ -13,18 +14,20 @@ public sealed class LatencyRow(string label, double percentage, string display)
     public string Display { get; } = display;
 }
 
-/// <summary>Строка таблицы кодов ответов, сгруппированная по классу (2xx/3xx/4xx/5xx/000).</summary>
-public sealed class StatusRow(string codeLabel, long count, double pct, MetricTone tone)
+/// <summary>Строка таблицы кодов ответов.</summary>
+public sealed class StatusRow(StatusCodeBucket bucket, long total)
 {
-    public string CodeLabel { get; } = codeLabel;
-    public string CountText { get; } = count.ToString("N0");
-    public string PctText { get; } = pct.ToString("F1");
-
-    public bool IsSuccess { get; } = tone == MetricTone.Success;
-    public bool IsInfo { get; } = tone == MetricTone.Rps;
-    public bool IsWarn { get; } = tone == MetricTone.Latency;
-    public bool IsError { get; } = tone == MetricTone.Error;
+    public string CodeLabel { get; } = ReportText.StatusCode(bucket.StatusCode);
+    public string CountText { get; } = bucket.Count.ToString("N0");
+    public string PctText { get; } = ReportFormatting.Percent(bucket.Count / (double)Math.Max(total, 1));
+    public bool IsError { get; } = bucket.StatusCode is 0 or >= 400;
 }
+
+/// <summary>
+/// Чем кончился прогон одной фразой: <paramref name="Status"/> — строка сайдбара, <paramref name="Title"/> —
+/// заголовок результата.
+/// </summary>
+public sealed record RunOutcome(string Status, string Title, bool IsError);
 
 /// <summary>Строка таблицы «Запросы без ответа»: причина, что с ней делать и точный текст исключения.</summary>
 public sealed class ErrorRow(ErrorBucket bucket, long total)
@@ -34,50 +37,38 @@ public sealed class ErrorRow(ErrorBucket bucket, long total)
     public string? Message { get; } = bucket.Message;
     public bool HasMessage => !string.IsNullOrWhiteSpace(Message);
     public string CountText { get; } = bucket.Count.ToString("N0");
-    public string PctText { get; } = (bucket.Count * 100.0 / Math.Max(total, 1)).ToString("F1");
+    public string PctText { get; } = ReportFormatting.Percent((double)bucket.Count / Math.Max(total, 1));
 }
 
-/// <summary>Общее форматирование отчёта для экранов «Отчёт» и «Сравнение».</summary>
+/// <summary>Общее форматирование отчёта для «Стенда» и сайдбара.</summary>
 public static class ReportFormatting
 {
-    public static string Meta(TestRunReport report) => Strings.Instance.Root.Report.Meta(
-        report.StartedAt.ToLocalTime().ToString("g"),
-        report.Summary.Elapsed.TotalSeconds.ToString("F0"));
+    public static string Meta(TestRunReport report) => ReportText.Meta(report);
 
-    /// <summary>Запросов, пользователей, получено данных — масштаб прогона под заголовком отчёта.</summary>
-    public static string Totals(TestRunReport report) => Strings.Instance.Root.Report.Totals(
+    /// <summary>Когда шёл прогон и сколько успел — под заголовком результата.</summary>
+    public static string Summary(TestRunReport report) => Strings.Instance.Root.Bench.ReportSummary(
+        $"{report.StartedAt.ToLocalTime():g}",
         report.Summary.TotalRequests.ToString("N0"),
         report.Scenario.Load.ConcurrentUsers.ToString("N0"),
         ErrorText.Bytes(report.Summary.TotalBytesReceived));
 
     /// <summary>
-    /// Задержка в мс или «—», если сервер не ответил ни разу: нулевая задержка была бы враньём.
-    /// У отчётов из истории до появления <see cref="TestRunStats.RespondedRequests"/> поле равно 0,
-    /// но задержки посчитаны — их узнаём по ненулевому максимуму.
+    /// Задержка в мс или «—», если сервер не ответил ни разу (<see cref="TestRunStats.HasLatency"/>):
+    /// нулевая задержка была бы враньём.
     /// </summary>
     public static string Latency(TestRunStats summary, double ms) =>
-        summary.RespondedRequests > 0 || summary.LatencyMaxMs > 0 || summary.TotalRequests == 0
-            ? Ms(ms)
-            : Strings.Instance.Root.TestRun.NoValue;
+        summary.HasLatency ? Ms(ms) : Strings.Instance.Root.TestRun.NoValue;
 
     /// <summary>Миллисекунды: до 10 мс — с десятыми (на быстрых API «0 ms» ничего не говорит), дальше — целыми.</summary>
-    public static string Ms(double ms) => ms is > 0 and < 10 ? ms.ToString("F1") : ms.ToString("F0");
+    public static string Ms(double ms) => ms.ToString(HasTenths(ms) ? "F1" : "F0");
 
-    /// <summary>Есть ли что показывать в задержках (см. <see cref="Latency"/>).</summary>
-    public static bool HasLatency(TestRunStats summary) =>
-        summary.RespondedRequests > 0 || summary.LatencyMaxMs > 0;
-
-    /// <summary>Единица к задержке: у прочерка её нет.</summary>
-    public static string LatencyUnit(TestRunStats summary) =>
-        HasLatency(summary) || summary.TotalRequests == 0 ? Strings.Instance.Root.Common.MillisecondsShort : "";
+    public static bool HasTenths(double ms) => ms is > 0 and < 10;
 
     public static IReadOnlyList<ErrorRow> ErrorRows(TestRunReport report) =>
         [.. report.Errors.Select(e => new ErrorRow(e, report.Summary.TotalRequests))];
 
-    public static MetricTone ErrorTone(TestRunStats summary) =>
-        summary.ErrorRate >= 0.05 ? MetricTone.Error : MetricTone.Success;
-
-    public static string ErrorPct(TestRunStats summary) => (summary.ErrorRate * 100).ToString("F1");
+    /// <summary>Ошибок от 5 % — доля выделяется красным.</summary>
+    public static bool HasManyErrors(TestRunStats summary) => summary.ErrorRate >= 0.05;
 
     public static IReadOnlyList<LatencyRow> LatencyRows(TestRunStats s)
     {
@@ -97,32 +88,108 @@ public static class ReportFormatting
                 Strings.Instance.Root.Report.LatencyValue(Ms(ms)));
     }
 
-    public static IReadOnlyList<StatusRow> StatusRows(TestRunReport report)
+    /// <summary>Коды ответов по возрастанию; запросы без ответа — в конце.</summary>
+    public static IReadOnlyList<StatusRow> StatusRows(IReadOnlyList<StatusCodeBucket> codes)
     {
-        var total = Math.Max(report.Summary.TotalRequests, 1);
-        return
-        [
-            .. report.StatusCodes
-                .GroupBy(b => b.StatusCode == 0 ? 0 : b.StatusCode / 100)
-                .OrderBy(g => g.Key == 0 ? int.MaxValue : g.Key) // сетевые сбои — в конец
-                .Select(g =>
-                {
-                    var count = g.Sum(b => b.Count);
-                    return new StatusRow(
-                        codeLabel: g.Key == 0 ? "000" : $"{g.Key}xx",
-                        count: count,
-                        pct: count * 100.0 / total,
-                        tone: g.Key switch
-                        {
-                            2 => MetricTone.Success,
-                            3 => MetricTone.Rps,
-                            4 => MetricTone.Latency,
-                            _ => MetricTone.Error,
-                        });
-                }),
-        ];
+        var total = codes.Sum(b => b.Count);
+        return [.. codes.OrderBy(b => b.StatusCode == 0 ? int.MaxValue : b.StatusCode).Select(b => new StatusRow(b, total))];
     }
 
+    /// <summary>Доля от 0 до 1 в процентах; ненулевую малую долю не округляем до нуля.</summary>
+    public static string Percent(double share)
+    {
+        var strings = Strings.Instance.Root.Bench;
+        var percent = share * 100;
+        return percent switch
+        {
+            0 => strings.PercentValue("0"),
+            < 0.1 => strings.PercentValue("<" + 0.1.ToString("0.0")),
+            // 99,96 % — это ещё не «100 %»
+            > 99.9 and < 100 => strings.PercentValue(99.9.ToString("0.0")),
+            _ => strings.PercentValue(percent.ToString("0.#")),
+        };
+    }
+
+    /// <summary>Ни один запрос не получил ответа; 100 % ответов 500 — другая история, её видно в кодах.</summary>
+    public static bool AllFailed(TestRunReport report) =>
+        report.Summary.TotalRequests > 0 && report.StatusCodes.All(b => b.StatusCode == 0);
+
+    public static RunOutcome Outcome(TestRunReport report)
+    {
+        var strings = Strings.Instance.Root.Bench;
+        var s = report.Summary;
+
+        if (AllFailed(report))
+        {
+            return report.Errors is [{ Kind: RequestErrorKind.InvalidRequest }, ..]
+                ? new RunOutcome(strings.NotSent, strings.NotSentTitle, IsError: true)
+                : new RunOutcome(strings.NoAnswer, strings.NoAnswerTitle, IsError: true);
+        }
+
+        if (report.StoppedEarly)
+        {
+            var (elapsed, duration) = Progress(s.Elapsed, report.Scenario.Load.Duration);
+            return new RunOutcome(strings.StoppedStatus(elapsed, duration), strings.StoppedTitle(elapsed, duration), IsError: false);
+        }
+
+        if (s.TotalRequests == 0)
+            return new RunOutcome(strings.NoRequests, strings.NoRequestsTitle, IsError: false);
+
+        var errors = s.ErrorCount == 0 ? strings.NoErrors : strings.Errors(Percent(s.ErrorRate));
+        var title = strings.Outcome(Ms(s.LatencyP95Ms), errors);
+        return HasManyErrors(s)
+            ? new RunOutcome(errors, title, IsError: true)
+            : new RunOutcome(title, title, IsError: false);
+    }
+
+    /// <summary>«9 из 20»: сколько секунд прошло и сколько всего.</summary>
+    public static (string Elapsed, string Duration) Progress(TimeSpan elapsed, TimeSpan duration) =>
+        (Math.Min(Math.Floor(elapsed.TotalSeconds), Math.Floor(duration.TotalSeconds)).ToString("0"),
+         duration.TotalSeconds.ToString("0.#"));
+
+    /// <summary>Когда был прогон: сегодняшний — только время, остальные — «22 дек., 18:12».</summary>
+    public static string When(DateTime startedAtUtc, DateTime now)
+    {
+        var local = startedAtUtc.ToLocalTime();
+        if (local.Date == now.Date)
+            return local.ToString("t");
+
+        var day = CultureInfo.CurrentCulture.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM", StringComparison.Ordinal);
+        return $"{local.ToString(day)}, {local:t}";
+    }
+
+    /// <summary>
+    /// P95 по интервалам — та же линия, что на экране прогона: накопленный P95 сгладил бы всплески.
+    /// </summary>
     public static ObservableCollection<ChartPoint> LatencyTimeline(TestRunReport report) =>
-        new(report.Timeline.Select(s => new ChartPoint(s.Elapsed.TotalSeconds, s.LatencyP95Ms)));
+        new(FullIntervals(report).Select(LatencyPoint));
+
+    public static ObservableCollection<ChartPoint> RpsTimeline(TestRunReport report) =>
+        new(FullIntervals(report).Select(s => new ChartPoint(s.Elapsed.TotalSeconds, s.CurrentRequestsPerSecond)));
+
+    /// <summary>Интервал без единого ответа — разрыв линии: нулевой задержки там не было.</summary>
+    public static ChartPoint LatencyPoint(TestRunStats stats) => stats.IntervalLatencyP95Ms > 0
+        ? new ChartPoint(stats.Elapsed.TotalSeconds, stats.IntervalLatencyP95Ms)
+        : ChartPoint.Gap(stats.Elapsed.TotalSeconds);
+
+    /// <summary>
+    /// Последний снапшот движок снимает в момент остановки — через миллисекунды после предыдущего.
+    /// «Запросов в секунду» по такому обрывку — случайное число, на графике ему не место.
+    /// Не место и интервалам после срока: новых запросов уже нет, отвечают только самые медленные,
+    /// и каждый прогон кончался бы ложным всплеском задержки. В итогах отчёта эти ответы учтены.
+    /// </summary>
+    private static IEnumerable<TestRunStats> FullIntervals(TestRunReport report)
+    {
+        var previous = TimeSpan.Zero;
+        foreach (var stats in report.Timeline)
+        {
+            var middle = (previous + stats.Elapsed) / 2;
+            if (stats.Elapsed - previous >= _shortestInterval && middle < report.Scenario.Load.Duration)
+                yield return stats;
+            previous = stats.Elapsed;
+        }
+    }
+
+    // Половина интервала снапшотов движка (250 мс).
+    private static readonly TimeSpan _shortestInterval = TimeSpan.FromMilliseconds(125);
 }

@@ -4,6 +4,7 @@ using NetBench.Features.Scenarios.Data;
 using NetBench.Features.TestRun.Data;
 using NetBench.Features.Settings.Data;
 using NetBench.Features.Settings.Domain;
+using NetBench.Features.Bench.Presentation.Desktop;
 using NetBench.Features.Report.Presentation.Desktop;
 using NetBench.Features.Scenarios.Presentation.Desktop;
 using NetBench.Features.Shell.Presentation.Desktop;
@@ -24,6 +25,7 @@ internal partial class Composition
         .Bind<INavigationService>().As(Singleton).To<NavigationService>()
         .Bind<IScenarioRepository>().As(Singleton).To((DesktopStorage storage) => new JsonScenarioRepository(storage.ScenariosDirectory))
         .Bind<IReportStore>().As(Singleton).To((DesktopStorage storage) => new JsonReportStore(storage.HistoryPath))
+        .Bind<IBaselineStore>().As(Singleton).To((DesktopStorage storage) => new JsonBaselineStore(storage.BaselinesPath))
         .Bind<IThemeService>().As(Singleton).To<ThemeService>()
         .Bind<IFileSaveService>().As(Singleton).To<FileSaveService>()
         .Bind<IAppSettingsStore>().As(Singleton).To((DesktopStorage storage) => new JsonAppSettingsStore(storage.SettingsPath))
@@ -33,17 +35,18 @@ internal partial class Composition
         .Bind<ShellViewModel>().As(Singleton).To<ShellViewModel>()
 
         // Transient (created per navigation with runtime arg)
+        .Bind<BenchViewModel>().To<BenchViewModel>()
         .Bind<ScenarioEditorViewModel>().To<ScenarioEditorViewModel>()
         .Bind<TestRunViewModel>().To<TestRunViewModel>()
         .Bind<ReportViewModel>().To<ReportViewModel>()
-        .Bind<CompareViewModel>().To<CompareViewModel>()
 
         // Roots
         .Root<ShellViewModel>("Root")
         // Генератор скриншотов заполняет историю прогонов до показа окна
         .Root<IReportStore>("Reports")
+        .Root<IBaselineStore>("Baselines")
+        .Root<Func<ScenarioViewModel, BenchViewModel>>("CreateBench")
         .Root<Func<ScenarioViewModel, ScenarioEditorViewModel>>("CreateEditor")
         .Root<Func<LoadScenario, TestRunViewModel>>("CreateTestRun")
-        .Root<Func<TestRunReport, ReportViewModel>>("CreateReport")
-        .Root<Func<TestRunReport, CompareViewModel>>("CreateCompare");
+        .Root<Func<TestRunReport, ReportViewModel>>("CreateReport");
 }

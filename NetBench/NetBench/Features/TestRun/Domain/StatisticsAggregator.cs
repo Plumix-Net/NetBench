@@ -161,14 +161,9 @@ public sealed class StatisticsAggregator
         }
     }
 
-    public TestRunReport BuildReport(LoadScenario scenario, DateTime startedAt)
+    public TestRunReport BuildReport(LoadScenario scenario, DateTime startedAt, bool stoppedEarly = false)
     {
         var summary = Snapshot();
-        var buckets = _statusCodes
-            .Select(kv => new StatusCodeBucket { StatusCode = kv.Key, Count = kv.Value })
-            .OrderBy(b => b.StatusCode)
-            .ToList();
-
         TestRunStats[] timeline;
         lock (_timeline)
         {
@@ -180,12 +175,21 @@ public sealed class StatisticsAggregator
             Scenario = scenario,
             StartedAt = startedAt,
             FinishedAt = DateTime.UtcNow,
+            StoppedEarly = stoppedEarly,
             Summary = summary,
-            StatusCodes = buckets,
+            StatusCodes = StatusCodes(),
             Errors = ErrorBuckets(),
             Timeline = timeline,
         };
     }
+
+    /// <summary>Ответы по кодам на этот момент; код 0 — запросы без ответа.</summary>
+    public IReadOnlyList<StatusCodeBucket> StatusCodes() =>
+    [
+        .. _statusCodes
+            .Select(kv => new StatusCodeBucket { StatusCode = kv.Key, Count = kv.Value })
+            .OrderBy(b => b.StatusCode),
+    ];
 
     private List<ErrorBucket> ErrorBuckets()
     {

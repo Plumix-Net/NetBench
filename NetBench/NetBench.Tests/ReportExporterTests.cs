@@ -50,6 +50,19 @@ public class ReportExporterTests
     }
 
     [Fact]
+    public void ExportSaysWhetherTheRunWasStoppedEarly()
+    {
+        var full = SampleReport();
+        var stopped = new TestRunReport { Scenario = full.Scenario, Summary = full.Summary, StoppedEarly = true };
+
+        Assert.Contains("stopped_early,false", ReportExporter.ToCsv(full));
+        Assert.Contains("stopped_early,true", ReportExporter.ToCsv(stopped));
+        using var json = JsonDocument.Parse(ReportExporter.ToJson(stopped));
+        Assert.True(json.RootElement.GetProperty("stoppedEarly").GetBoolean());
+        Assert.Contains(ReportText.Meta(stopped), ReportExporter.ToHtml(stopped));
+    }
+
+    [Fact]
     public void CsvEscapesCommasAndListsStatusCodes()
     {
         var csv = ReportExporter.ToCsv(SampleReport());

@@ -55,19 +55,7 @@ public sealed class JsonReportStore : IReportStore
     // Раз в прогон и ≤ HistoryLimit сводок без таймлайна — десятки КБ, пишем синхронно.
     private void Persist(IReadOnlyList<TestRunReport> history)
     {
-        var compact = new List<TestRunReport>(history.Count);
-        foreach (var report in history)
-        {
-            compact.Add(new TestRunReport
-            {
-                Scenario = report.Scenario,
-                StartedAt = report.StartedAt,
-                FinishedAt = report.FinishedAt,
-                Summary = report.Summary,
-                StatusCodes = report.StatusCodes,
-                Errors = report.Errors,
-            });
-        }
+        List<TestRunReport> compact = [.. history.Select(report => report.WithTimeline([]))];
 
         // Не записалось — история остаётся в памяти до перезапуска; прогон из-за этого не теряем.
         try

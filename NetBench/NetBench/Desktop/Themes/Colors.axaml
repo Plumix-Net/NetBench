@@ -1,137 +1,60 @@
-<!-- Палитра NetBench — токены из дизайн-системы (claude.ai/design, tokens.css).
-     Семантические акценты фиксированы: Rps=throughput, Latency, Error, Success. -->
+<!-- Палитра NetBench. Интерфейс нейтральный: цвет несут только данные прогона (Data) и ошибки (Error),
+     поэтому в отчёте сразу видно и то и другое. Контраст текста — не ниже 4,5:1 на своих поверхностях
+     (TextDim — кроме BgSelected: в выбранной строке подпись берёт TextMid). -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ResourceDictionary.ThemeDictionaries>
 
         <ResourceDictionary x:Key="Dark">
             <!-- Поверхности -->
-            <Color x:Key="BgBaseColor">#101014</Color>
-            <Color x:Key="BgSunkenColor">#0A0A0C</Color>
-            <Color x:Key="BgPanelColor">#16161A</Color>
-            <Color x:Key="BgCardColor">#1E1E24</Color>
-            <Color x:Key="BgCardHoverColor">#25252C</Color>
-            <!-- Структура -->
-            <Color x:Key="BorderColor">#232329</Color>
-            <Color x:Key="BorderStrongColor">#2A2A31</Color>
-            <!-- Текстовая шкала -->
-            <Color x:Key="TextHiColor">#FFFFFF</Color>
-            <Color x:Key="TextColor">#EDEDF0</Color>
-            <Color x:Key="TextMidColor">#8A8A94</Color>
-            <Color x:Key="TextDimColor">#6A6A74</Color>
-            <Color x:Key="TextFaintColor">#5A5A64</Color>
-            <!-- Семантические акценты -->
-            <Color x:Key="RpsColor">#1E90FF</Color>
-            <Color x:Key="LatencyColor">#FFA500</Color>
-            <Color x:Key="ErrorColor">#FF4D4F</Color>
-            <Color x:Key="SuccessColor">#52C41A</Color>
-            <Color x:Key="RpsHoverColor">#4AA3FF</Color>
-            <Color x:Key="ErrorHoverColor">#FF6B6D</Color>
-            <!-- Полупрозрачные подложки -->
-            <Color x:Key="RpsTintColor">#241E90FF</Color>
-            <Color x:Key="LatencyTintColor">#24FFA500</Color>
-            <Color x:Key="ErrorTintColor">#24FF4D4F</Color>
-            <Color x:Key="SuccessTintColor">#2452C41A</Color>
-            <Color x:Key="SelectionBgColor">#1F1E90FF</Color>
-            <Color x:Key="SelectionBorderColor">#591E90FF</Color>
-            <Color x:Key="ErrorBannerBgColor">#1AFF4D4F</Color>
-            <Color x:Key="ErrorBannerBorderColor">#4DFF4D4F</Color>
-            <Color x:Key="DangerHoverColor">#2EFF4D4F</Color>
-            <Color x:Key="OnAccentColor">#FFFFFF</Color>
-
-            <SolidColorBrush x:Key="BgBase" Color="{StaticResource BgBaseColor}" />
-            <SolidColorBrush x:Key="BgSunken" Color="{StaticResource BgSunkenColor}" />
-            <SolidColorBrush x:Key="BgPanel" Color="{StaticResource BgPanelColor}" />
-            <SolidColorBrush x:Key="BgCard" Color="{StaticResource BgCardColor}" />
-            <SolidColorBrush x:Key="BgCardHover" Color="{StaticResource BgCardHoverColor}" />
-            <SolidColorBrush x:Key="Border" Color="{StaticResource BorderColor}" />
-            <SolidColorBrush x:Key="BorderStrong" Color="{StaticResource BorderStrongColor}" />
-            <SolidColorBrush x:Key="TextHi" Color="{StaticResource TextHiColor}" />
-            <SolidColorBrush x:Key="Text" Color="{StaticResource TextColor}" />
-            <SolidColorBrush x:Key="TextMid" Color="{StaticResource TextMidColor}" />
-            <SolidColorBrush x:Key="TextDim" Color="{StaticResource TextDimColor}" />
-            <SolidColorBrush x:Key="TextFaint" Color="{StaticResource TextFaintColor}" />
-            <SolidColorBrush x:Key="Rps" Color="{StaticResource RpsColor}" />
-            <SolidColorBrush x:Key="Latency" Color="{StaticResource LatencyColor}" />
-            <SolidColorBrush x:Key="Error" Color="{StaticResource ErrorColor}" />
-            <SolidColorBrush x:Key="Success" Color="{StaticResource SuccessColor}" />
-            <SolidColorBrush x:Key="RpsHover" Color="{StaticResource RpsHoverColor}" />
-            <SolidColorBrush x:Key="ErrorHover" Color="{StaticResource ErrorHoverColor}" />
-            <SolidColorBrush x:Key="RpsTint" Color="{StaticResource RpsTintColor}" />
-            <SolidColorBrush x:Key="LatencyTint" Color="{StaticResource LatencyTintColor}" />
-            <SolidColorBrush x:Key="ErrorTint" Color="{StaticResource ErrorTintColor}" />
-            <SolidColorBrush x:Key="SuccessTint" Color="{StaticResource SuccessTintColor}" />
-            <SolidColorBrush x:Key="SelectionBg" Color="{StaticResource SelectionBgColor}" />
-            <SolidColorBrush x:Key="SelectionBorder" Color="{StaticResource SelectionBorderColor}" />
-            <SolidColorBrush x:Key="ErrorBannerBg" Color="{StaticResource ErrorBannerBgColor}" />
-            <SolidColorBrush x:Key="ErrorBannerBorder" Color="{StaticResource ErrorBannerBorderColor}" />
-            <SolidColorBrush x:Key="DangerHover" Color="{StaticResource DangerHoverColor}" />
-            <SolidColorBrush x:Key="OnAccent" Color="{StaticResource OnAccentColor}" />
+            <SolidColorBrush x:Key="BgBase" Color="#1D1D1F" />
+            <SolidColorBrush x:Key="BgPanel" Color="#262628" />
+            <SolidColorBrush x:Key="BgField" Color="#29292B" />
+            <SolidColorBrush x:Key="BgHover" Color="#323235" />
+            <SolidColorBrush x:Key="BgSelected" Color="#3B3B3F" />
+            <!-- Линии: разделители, сетка графиков, рамки полей и кнопок -->
+            <SolidColorBrush x:Key="Border" Color="#3A3A3D" />
+            <SolidColorBrush x:Key="GridLine" Color="#303033" />
+            <SolidColorBrush x:Key="BorderStrong" Color="#4A4A4E" />
+            <!-- Текст -->
+            <SolidColorBrush x:Key="Text" Color="#F2F2F3" />
+            <SolidColorBrush x:Key="TextMid" Color="#BDBDC2" />
+            <SolidColorBrush x:Key="TextDim" Color="#A0A0A6" />
+            <SolidColorBrush x:Key="TextSelection" Color="#669B7BF2" />
+            <!-- Данные прогона и ошибки — единственные цвета в интерфейсе -->
+            <SolidColorBrush x:Key="Data" Color="#9B7BF2" />
+            <SolidColorBrush x:Key="Error" Color="#FF8370" />
+            <SolidColorBrush x:Key="ErrorBg" Color="#1FFF8370" />
+            <!-- Основная кнопка -->
+            <SolidColorBrush x:Key="Primary" Color="#F2F2F3" />
+            <SolidColorBrush x:Key="PrimaryHover" Color="#D9D9DC" />
+            <SolidColorBrush x:Key="OnPrimary" Color="#1D1D1F" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
             <!-- Поверхности -->
-            <Color x:Key="BgBaseColor">#F5F6F8</Color>
-            <Color x:Key="BgSunkenColor">#E7E9ED</Color>
-            <Color x:Key="BgPanelColor">#FFFFFF</Color>
-            <Color x:Key="BgCardColor">#FFFFFF</Color>
-            <Color x:Key="BgCardHoverColor">#EEF0F3</Color>
-            <!-- Структура -->
-            <Color x:Key="BorderColor">#E3E5EA</Color>
-            <Color x:Key="BorderStrongColor">#D2D6DD</Color>
-            <!-- Текстовая шкала -->
-            <Color x:Key="TextHiColor">#0C0D10</Color>
-            <Color x:Key="TextColor">#22242A</Color>
-            <Color x:Key="TextMidColor">#5C616C</Color>
-            <Color x:Key="TextDimColor">#878C97</Color>
-            <Color x:Key="TextFaintColor">#AEB2BC</Color>
-            <!-- Семантические акценты (темнее — ради AA-контраста на светлом) -->
-            <Color x:Key="RpsColor">#1370D6</Color>
-            <Color x:Key="LatencyColor">#D9820A</Color>
-            <Color x:Key="ErrorColor">#E23A3C</Color>
-            <Color x:Key="SuccessColor">#3E9C12</Color>
-            <Color x:Key="RpsHoverColor">#0F5FB8</Color>
-            <Color x:Key="ErrorHoverColor">#C92E30</Color>
-            <!-- Полупрозрачные подложки -->
-            <Color x:Key="RpsTintColor">#1F1370D6</Color>
-            <Color x:Key="LatencyTintColor">#29D9820A</Color>
-            <Color x:Key="ErrorTintColor">#1FE23A3C</Color>
-            <Color x:Key="SuccessTintColor">#243E9C12</Color>
-            <Color x:Key="SelectionBgColor">#1F1370D6</Color>
-            <Color x:Key="SelectionBorderColor">#591370D6</Color>
-            <Color x:Key="ErrorBannerBgColor">#1AE23A3C</Color>
-            <Color x:Key="ErrorBannerBorderColor">#4DE23A3C</Color>
-            <Color x:Key="DangerHoverColor">#2EE23A3C</Color>
-            <Color x:Key="OnAccentColor">#FFFFFF</Color>
-
-            <SolidColorBrush x:Key="BgBase" Color="{StaticResource BgBaseColor}" />
-            <SolidColorBrush x:Key="BgSunken" Color="{StaticResource BgSunkenColor}" />
-            <SolidColorBrush x:Key="BgPanel" Color="{StaticResource BgPanelColor}" />
-            <SolidColorBrush x:Key="BgCard" Color="{StaticResource BgCardColor}" />
-            <SolidColorBrush x:Key="BgCardHover" Color="{StaticResource BgCardHoverColor}" />
-            <SolidColorBrush x:Key="Border" Color="{StaticResource BorderColor}" />
-            <SolidColorBrush x:Key="BorderStrong" Color="{StaticResource BorderStrongColor}" />
-            <SolidColorBrush x:Key="TextHi" Color="{StaticResource TextHiColor}" />
-            <SolidColorBrush x:Key="Text" Color="{StaticResource TextColor}" />
-            <SolidColorBrush x:Key="TextMid" Color="{StaticResource TextMidColor}" />
-            <SolidColorBrush x:Key="TextDim" Color="{StaticResource TextDimColor}" />
-            <SolidColorBrush x:Key="TextFaint" Color="{StaticResource TextFaintColor}" />
-            <SolidColorBrush x:Key="Rps" Color="{StaticResource RpsColor}" />
-            <SolidColorBrush x:Key="Latency" Color="{StaticResource LatencyColor}" />
-            <SolidColorBrush x:Key="Error" Color="{StaticResource ErrorColor}" />
-            <SolidColorBrush x:Key="Success" Color="{StaticResource SuccessColor}" />
-            <SolidColorBrush x:Key="RpsHover" Color="{StaticResource RpsHoverColor}" />
-            <SolidColorBrush x:Key="ErrorHover" Color="{StaticResource ErrorHoverColor}" />
-            <SolidColorBrush x:Key="RpsTint" Color="{StaticResource RpsTintColor}" />
-            <SolidColorBrush x:Key="LatencyTint" Color="{StaticResource LatencyTintColor}" />
-            <SolidColorBrush x:Key="ErrorTint" Color="{StaticResource ErrorTintColor}" />
-            <SolidColorBrush x:Key="SuccessTint" Color="{StaticResource SuccessTintColor}" />
-            <SolidColorBrush x:Key="SelectionBg" Color="{StaticResource SelectionBgColor}" />
-            <SolidColorBrush x:Key="SelectionBorder" Color="{StaticResource SelectionBorderColor}" />
-            <SolidColorBrush x:Key="ErrorBannerBg" Color="{StaticResource ErrorBannerBgColor}" />
-            <SolidColorBrush x:Key="ErrorBannerBorder" Color="{StaticResource ErrorBannerBorderColor}" />
-            <SolidColorBrush x:Key="DangerHover" Color="{StaticResource DangerHoverColor}" />
-            <SolidColorBrush x:Key="OnAccent" Color="{StaticResource OnAccentColor}" />
+            <SolidColorBrush x:Key="BgBase" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="BgPanel" Color="#F3F3F4" />
+            <SolidColorBrush x:Key="BgField" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="BgHover" Color="#EAEAEC" />
+            <SolidColorBrush x:Key="BgSelected" Color="#E1E1E4" />
+            <!-- Линии: разделители, сетка графиков, рамки полей и кнопок -->
+            <SolidColorBrush x:Key="Border" Color="#DDDDE0" />
+            <SolidColorBrush x:Key="GridLine" Color="#EBEBED" />
+            <SolidColorBrush x:Key="BorderStrong" Color="#C6C6CB" />
+            <!-- Текст -->
+            <SolidColorBrush x:Key="Text" Color="#18181A" />
+            <SolidColorBrush x:Key="TextMid" Color="#48484D" />
+            <SolidColorBrush x:Key="TextDim" Color="#66666C" />
+            <SolidColorBrush x:Key="TextSelection" Color="#4D6337C8" />
+            <!-- Данные прогона и ошибки — единственные цвета в интерфейсе -->
+            <SolidColorBrush x:Key="Data" Color="#6337C8" />
+            <SolidColorBrush x:Key="Error" Color="#BF2F1C" />
+            <SolidColorBrush x:Key="ErrorBg" Color="#14BF2F1C" />
+            <!-- Основная кнопка -->
+            <SolidColorBrush x:Key="Primary" Color="#18181A" />
+            <SolidColorBrush x:Key="PrimaryHover" Color="#3A3A3E" />
+            <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>

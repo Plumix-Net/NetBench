@@ -15,6 +15,9 @@ internal sealed class DemoData
 
     public required IReadOnlyList<TestRunReport> History { get; init; }
 
+    /// <summary>Вчерашний прогон <see cref="Checkout"/> — эталон для кадра сравнения (desktop).</summary>
+    public required TestRunReport Baseline { get; init; }
+
     public static DemoData For(string culture)
     {
         var ru = culture.StartsWith("ru", StringComparison.Ordinal);
@@ -38,6 +41,7 @@ internal sealed class DemoData
         {
             Checkout = checkout,
             Scenarios = [checkout, catalog, search, auth],
+            Baseline = Report(checkout, now.AddHours(-17), rps: 1241, p50: 36, p95: 43, errors: 0.001),
             History =
             [
                 Report(catalog, now.AddMinutes(-18), rps: 612, p50: 38, p95: 71, errors: 0.000),
@@ -65,21 +69,25 @@ internal sealed class DemoData
         TestRunStats Stats(double factor, TimeSpan elapsed) => new()
         {
             RequestsPerSecond = rps * factor,
+            CurrentRequestsPerSecond = rps * factor,
             TotalRequests = (long)(total * elapsed / duration),
             ErrorCount = (long)(failed * elapsed / duration),
             LatencyMinMs = p50 * 0.45,
             LatencyP50Ms = p50,
             LatencyMeanMs = p50 * 1.12,
             LatencyP95Ms = p95 * (2 - factor),
+            IntervalLatencyP95Ms = p95 * (2 - factor),
             LatencyP99Ms = p95 * 1.6,
             LatencyMaxMs = p95 * 3.1,
             Elapsed = elapsed,
         };
 
+        // Постоянное зерно: скриншоты сторов не меняются от запуска к запуску.
+        var noise = new Random(7);
         var timeline = new List<TestRunStats>();
         for (var tick = 1; tick <= duration.TotalSeconds * 4; tick++)
         {
-            var wave = 0.92 + 0.08 * Math.Sin(tick / 3.0) + (tick < 8 ? -0.05 * (8 - tick) : 0);
+            var wave = 0.92 + 0.08 * noise.NextDouble() + (tick < 8 ? -0.05 * (8 - tick) : 0);
             timeline.Add(Stats(wave, TimeSpan.FromMilliseconds(250 * tick)));
         }
 

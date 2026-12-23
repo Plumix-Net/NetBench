@@ -1,22 +1,35 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using NetBench.Features.Report.Presentation.Desktop;
 using NetBench.Features.Scenarios.Domain;
+using NetBench.Features.TestRun.Domain;
 using NetBench.Localization;
 
 namespace NetBench.Features.Scenarios.Presentation.Desktop;
 
+/// <summary>Строка сайдбара: сценарий и чем кончился его последний прогон.</summary>
 public sealed partial class ScenarioViewModel : ObservableObject
 {
+    private RunOutcome? _lastRun;
+
     public LoadScenario Model { get; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayName))]
     private string _name;
 
+    [ObservableProperty] private string _target;
+
+    /// <summary>Есть в репозитории. Новый тест туда попадает, только когда его сохранят.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HostLabel))]
-    [NotifyPropertyChangedFor(nameof(TargetLabel))]
-    [NotifyPropertyChangedFor(nameof(HasTarget))]
-    [NotifyPropertyChangedFor(nameof(HasValidTarget))]
-    private string _target;
+    [NotifyPropertyChangedFor(nameof(Status))]
+    [NotifyPropertyChangedFor(nameof(IsStatusError))]
+    private bool _isSaved = true;
+
+    /// <summary>«идёт, 9 из 20 с» — пока идёт прогон.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Status))]
+    [NotifyPropertyChangedFor(nameof(IsStatusError))]
+    private string? _liveStatus;
 
     public ScenarioViewModel(LoadScenario model)
     {
@@ -25,20 +38,19 @@ public sealed partial class ScenarioViewModel : ObservableObject
         _target = model.Target;
     }
 
-    public bool HasTarget => !string.IsNullOrWhiteSpace(Target);
+    public string DisplayName => string.IsNullOrWhiteSpace(Name) ? Strings.Instance.Root.Bench.NewTest : Name;
 
-    /// <summary>Target можно запросить — сразу или дописав https:// (адреса, сохранённые до валидации).</summary>
-    public bool HasValidTarget => TargetUrl.TryNormalize(Target, out _);
+    public string Status => LiveStatus
+        ?? (!IsSaved ? Strings.Instance.Root.Bench.Unsaved : _lastRun?.Status ?? Strings.Instance.Root.Bench.NeverRun);
 
-    /// <summary>Хост без схемы — подпись строки в сайдбаре.</summary>
-    public string HostLabel => HasTarget
-        ? Target.Replace("https://", "").Replace("http://", "")
-        : Strings.Instance.Root.Scenarios.TargetNotSetParenthesized;
+    public bool IsStatusError => LiveStatus is null && IsSaved && _lastRun is { IsError: true };
 
-    /// <summary>Target для нижней панели запуска.</summary>
-    public string TargetLabel => HasTarget
-        ? Target
-        : Strings.Instance.Root.Scenarios.TargetNotSetParenthesized;
+    public void ShowLastRun(TestRunReport? report)
+    {
+        _lastRun = report is null ? null : ReportFormatting.Outcome(report);
+        OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(IsStatusError));
+    }
 
     partial void OnNameChanged(string value) => Model.Name = value;
     partial void OnTargetChanged(string value) => Model.Target = value;

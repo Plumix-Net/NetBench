@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetBench.Features.Report.Presentation.Desktop"
+             xmlns:l10n="using:NetBench.Localization"
+             x:Class="NetBench.Features.Report.Presentation.Desktop.MetricsTableView"
+             x:DataType="vm:MetricsTable">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.metric">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <!-- Длинное число («113 755») ужимается под колонку, а не обрезается -->
+        <Style Selector="Viewbox.metric">
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="StretchDirection" Value="DownOnly" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+        <Style Selector="TextBlock.quiet">
+            <Setter Property="Foreground" Value="{DynamicResource TextMid}" />
+        </Style>
+        <Style Selector="TextBlock.quiet.bad">
+            <Setter Property="Foreground" Value="{DynamicResource Error}" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel>
+        <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="0,0,0,6">
+            <Grid ColumnDefinitions="1.35*,*,*,*,*,*,1.1*">
+                <TextBlock Grid.Column="1" Classes="label" Text="{Binding Root.Common.Rps, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="2" Classes="label" Text="{x:Static vm:MetricsTable.P50Header}" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="3" Classes="label" Text="{x:Static vm:MetricsTable.P95Header}" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="4" Classes="label" Text="{x:Static vm:MetricsTable.P99Header}" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="5" Classes="label" Text="{x:Static vm:MetricsTable.MaxHeader}" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="6" Classes="label" Text="{Binding Root.Common.Errors, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+            </Grid>
+        </Border>
+        <Border BorderBrush="{DynamicResource GridLine}" BorderThickness="0,0,0,1" Padding="0,5">
+            <Grid ColumnDefinitions="1.35*,*,*,*,*,*,1.1*">
+                <TextBlock Grid.Column="0" Classes="sechead" Text="{Binding Run.Label}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Run.Label}" />
+                <Viewbox Grid.Column="1" Classes="metric">
+                    <TextBlock Classes="num metric" Classes.bad="{Binding Run.Rps.IsBad}" Text="{Binding Run.Rps.Text}" />
+                </Viewbox>
+                <Viewbox Grid.Column="2" Classes="metric">
+                    <TextBlock Classes="num metric" Classes.bad="{Binding Run.P50.IsBad}" Text="{Binding Run.P50.Text}" />
+                </Viewbox>
+                <Viewbox Grid.Column="3" Classes="metric">
+                    <TextBlock Classes="num metric" Classes.bad="{Binding Run.P95.IsBad}" Text="{Binding Run.P95.Text}" />
+                </Viewbox>
+                <Viewbox Grid.Column="4" Classes="metric">
+                    <TextBlock Classes="num metric" Classes.bad="{Binding Run.P99.IsBad}" Text="{Binding Run.P99.Text}" />
+                </Viewbox>
+                <Viewbox Grid.Column="5" Classes="metric">
+                    <TextBlock Classes="num metric" Classes.bad="{Binding Run.Max.IsBad}" Text="{Binding Run.Max.Text}" />
+                </Viewbox>
+                <Viewbox Grid.Column="6" Classes="metric">
+                    <TextBlock Classes="num metric" Classes.bad="{Binding Run.Errors.IsBad}" Text="{Binding Run.Errors.Text}" />
+                </Viewbox>
+            </Grid>
+        </Border>
+        <Border BorderBrush="{DynamicResource GridLine}" BorderThickness="0,0,0,1" Padding="0,7" IsVisible="{Binding HasOther}">
+            <Grid ColumnDefinitions="1.35*,*,*,*,*,*,1.1*">
+                <TextBlock Grid.Column="0" Classes="num quiet" Text="{Binding Other.Label}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Other.Label}" />
+                <TextBlock Grid.Column="1" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Other.Rps.IsBad}" Text="{Binding Other.Rps.Text}" />
+                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Other.P50.IsBad}" Text="{Binding Other.P50.Text}" />
+                <TextBlock Grid.Column="3" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Other.P95.IsBad}" Text="{Binding Other.P95.Text}" />
+                <TextBlock Grid.Column="4" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Other.P99.IsBad}" Text="{Binding Other.P99.Text}" />
+                <TextBlock Grid.Column="5" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Other.Max.IsBad}" Text="{Binding Other.Max.Text}" />
+                <TextBlock Grid.Column="6" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Other.Errors.IsBad}" Text="{Binding Other.Errors.Text}" />
+            </Grid>
+        </Border>
+        <Border BorderBrush="{DynamicResource GridLine}" BorderThickness="0,0,0,1" Padding="0,7" IsVisible="{Binding HasDifference}">
+            <Grid ColumnDefinitions="1.35*,*,*,*,*,*,1.1*">
+                <TextBlock Grid.Column="0" Classes="num quiet" Text="{Binding Difference.Label}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Difference.Label}" />
+                <TextBlock Grid.Column="1" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Difference.Rps.IsBad}" Text="{Binding Difference.Rps.Text}" />
+                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Difference.P50.IsBad}" Text="{Binding Difference.P50.Text}" />
+                <TextBlock Grid.Column="3" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Difference.P95.IsBad}" Text="{Binding Difference.P95.Text}" />
+                <TextBlock Grid.Column="4" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Difference.P99.IsBad}" Text="{Binding Difference.P99.Text}" />
+                <TextBlock Grid.Column="5" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Difference.Max.IsBad}" Text="{Binding Difference.Max.Text}" />
+                <TextBlock Grid.Column="6" HorizontalAlignment="Right" Classes="num quiet" Classes.bad="{Binding Difference.Errors.IsBad}" Text="{Binding Difference.Errors.Text}" />
+            </Grid>
+        </Border>
+    </StackPanel>
+
+</UserControl>

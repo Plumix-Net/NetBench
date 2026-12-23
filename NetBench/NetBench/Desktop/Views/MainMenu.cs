@@ -32,7 +32,9 @@ internal static class MainMenu
         {
             Submenu(m.File,
                 Item(m.NewScenario, shell.Sidebar.AddScenarioCommand, Key.N),
-                Item(m.EditScenario, shell.EditScenarioCommand, Key.I),
+                Item(m.Save, shell.SaveCommand, Key.S),
+                Item(m.Duplicate, shell.DuplicateCommand, Key.D),
+                Item(m.EditScenario, shell.ToggleRequestCommand, Key.I),
                 new NativeMenuItemSeparator(),
                 Item(m.Run, shell.RunCommand, Key.R),
                 Item(m.Stop, shell.StopCommand, Key.OemPeriod),
@@ -80,7 +82,9 @@ internal static class MainMenu
         if (!OperatingSystem.IsMacOS())
         {
             window.KeyBindings.Add(Binding(shell.Sidebar.AddScenarioCommand, Key.N));
-            window.KeyBindings.Add(Binding(shell.EditScenarioCommand, Key.I));
+            window.KeyBindings.Add(Binding(shell.SaveCommand, Key.S));
+            window.KeyBindings.Add(Binding(shell.DuplicateCommand, Key.D));
+            window.KeyBindings.Add(Binding(shell.ToggleRequestCommand, Key.I));
             window.KeyBindings.Add(Binding(shell.RunCommand, Key.R));
             window.KeyBindings.Add(Binding(shell.StopCommand, Key.OemPeriod));
             window.KeyBindings.Add(Binding(shell.ExportHtmlCommand, Key.E));

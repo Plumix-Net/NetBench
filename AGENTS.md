@@ -68,10 +68,11 @@ NetBench/
 │   │   │   ├── Data/          #   LoadEngine: HttpClient + Channel<RequestResult> pipeline
 │   │   │   └── Presentation/Desktop/
 │   │   ├── Report/Presentation/Desktop/
+│   │   ├── Bench/Presentation/Desktop/           # «Стенд» — экран сценария: шапка, запрос, результат, прогоны
 │   │   └── Shell/Presentation/{Desktop,Mobile}   # Mobile: MobileShell — мобильный composition root
 │   ├── Desktop/               # внефичевое desktop: App, ViewLocator, Views (MainMenu — меню macOS и
 │   │                          #   сочетания Ctrl на Win/Linux, AboutWindow), Composition (Pure.DI),
-│   │                          #   Services (Navigation), Controls (LineChart)
+│   │                          #   Services (Navigation), Controls (LineChart), Themes
 │   ├── AppInfo.cs             # версия, build number и ссылки (сайт, политика, исходники) — мобила и desktop
 │   ├── Mobile/                # внефичевое mobile:
 │   │                          #   Fonts/ (Inter, встроены ресурсами — NetBenchFonts),
@@ -105,7 +106,21 @@ e2e/                           # (в корне репозитория) Maestro-
   ассеты — встроенными ресурсами сборки.
 - **DI (desktop):** Pure.DI, конфигурация в `NetBench/Desktop/Composition/Composition.cs`. Новые ViewModel регистрируются там; для VM с runtime-аргументом — root вида `Func<TArg, TViewModel>`.
 - **Bindings:** compiled bindings включены по умолчанию (`AvaloniaUseCompiledBindingsByDefault`) — в axaml указывай `x:DataType`.
-- **Навигация (desktop):** через `INavigationService`.
+- **«Стенд» (desktop):** у сценария один экран — `BenchViewModel`/`BenchView`. Внутри него черновик
+  (`ScenarioEditorViewModel`) и `Result`: идущий прогон (`TestRunViewModel`) или отчёт (`ReportViewModel`) — это не
+  страницы, других страниц нет. Новый тест — `ScenarioViewModel` с `IsSaved = false`: в
+  репозиторий попадает, только когда его сохранят, запускать можно и так. Конец прогона — событие
+  `TestRunViewModel.Completed`, к этому моменту отчёт уже в истории.
+- **Сравнение (desktop):** отчёт сравнивается с любым прогоном из `CompareOptions`, сам — только полный с эталоном.
+  Что считать заметной разницей и чем отличались условия — `RunComparison` (Report/Domain, с тестами): при разных
+  условиях разницу показываем, но не оцениваем. Эталон (`IBaselineStore`, `baselines.json`) хранится отдельно от
+  истории и вместе с хроникой; строки «Прогонов» и список сравнения берутся из `RunHistory`.
+- **Навигация (desktop):** через `INavigationService`. Страница, уход с которой что-то теряет (черновик, идущий
+  прогон), реализует `IGuardedPage` и сама задаёт вопрос; действие пользователя, уводящее со страницы, сначала
+  ждёт `CanLeaveAsync()`. Закрытие окна идёт через `ShellViewModel.PrepareToCloseAsync`.
+- **Тема (desktop):** цвета — только токены `Desktop/Themes/Colors.axaml`. Интерфейс нейтральный: `Data` — данные прогона,
+  `Error` — ошибки и потеря данных, других смысловых цветов нет. Подписи — обычным регистром, без карточек; моноширинный
+  шрифт (`mono`) — только для адресов, числам — класс `num`. Расчёты графика (шкалы, прореживание) — в `ChartScale`, с тестами.
 - **Сериализация:** только source-generated `System.Text.Json` (`JsonSerializerContext`) — рефлексия ломает trimming на мобильных таргетах.
 - **Пакеты:** версии только в `Directory.Packages.props` (CPM), в csproj — `PackageReference` без `Version`. Все Avalonia-пакеты — строго `$(AvaloniaVersion)`.
 - **Общие настройки проектов** (Nullable, LangVersion и т.п.) — только в `Directory.Build.props`, не дублировать в csproj.
@@ -117,6 +132,9 @@ e2e/                           # (в корне репозитория) Maestro-
 - Задержки и перцентили — только по запросам с ответом сервера (`RespondedRequests`); запросы без ответа идут в
   разбивку `TestRunReport.Errors` по `RequestErrorKind` (классификация — `LoadEngine.Classify`) с первым текстом
   исключения. `InvalidRequest` останавливает прогон сразу.
+- HTTP-запрос из шага собирает `StepRequest`: пустое тело не отправляется, `Content-Type` из заголовков шага заменяет
+  `application/json` по умолчанию, имена заголовков проверяет `HttpHeaderName`. «Проверить» — `LoadEngine.CheckStepsAsync`:
+  каждый шаг один раз, в историю не попадает.
 - Движок не запускает прогон с Target без абсолютного http(s)-адреса (`ArgumentException`); UI нормализует ввод через
   `TargetUrl.TryNormalize` до запуска.
 - Меню приложения macOS ставится в `App.Initialize()`: Avalonia читает его сразу после, иначе подставит «About Avalonia».
@@ -134,6 +152,8 @@ e2e/                           # (в корне репозитория) Maestro-
 ## Правила разработки
 
 - Новая логика в Domain/Data-слоях — вместе с тестами в `NetBench.Tests`.
+- Сценарии desktop на уровне ViewModel — там же через `DesktopApp` (настоящие ViewModel без окна и диспетчера).
+  Поведение списков при кликах (выбор в `ListBox`) так не проверить — только в окне Avalonia.Headless.
 - Пользовательские сценарии мобилы — в `NetBench.Mobile.Tests` через `MobileHarness`: данные во временном
   каталоге (`MobileShell(dataDirectory)`), кадры — `Pump()`, цели ищутся по подписи/tooltip в дереве
   семантики (то же, что читает TalkBack), прогоны — против `LocalTarget` на loopback. Plumix-биндинги —

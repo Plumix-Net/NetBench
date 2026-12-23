@@ -51,6 +51,15 @@ public sealed class JsonReportStoreTests : IDisposable
     }
 
     [Fact]
+    public void RemembersThatTheRunWasStoppedEarly()
+    {
+        var store = new JsonReportStore(HistoryPath);
+        store.Save(new TestRunReport { Scenario = new LoadScenario(), Summary = new TestRunStats(), StoppedEarly = true });
+
+        Assert.True(Assert.Single(new JsonReportStore(HistoryPath).GetHistory()).StoppedEarly);
+    }
+
+    [Fact]
     public void DoesNotPersistTimeline()
     {
         var store = new JsonReportStore(HistoryPath);

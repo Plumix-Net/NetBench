@@ -1,3 +1,4 @@
+using NetBench.Features.Report.Data;
 using NetBench.Features.Report.Domain;
 using NetBench.Features.Scenarios.Presentation.Mobile;
 using NetBench.Features.TestRun.Domain;
@@ -91,9 +92,10 @@ public sealed class ResultScreen : StatelessWidget
         var scenario = _report.Scenario;
         var seconds = (_report.FinishedAt - _report.StartedAt).TotalSeconds;
         // Дата — на языке интерфейса, как в списке сессий
-        var meta = strings.Mobile.RunMeta(
-            _report.FinishedAt.ToLocalTime().ToString("g", DisplayCulture.Current),
-            seconds.ToString("F0"));
+        var date = _report.FinishedAt.ToLocalTime().ToString("g", DisplayCulture.Current);
+        var meta = _report.StoppedEarly
+            ? ReportText.StoppedMeta(strings, _report, date, DisplayCulture.Current)
+            : strings.Mobile.RunMeta(date, seconds.ToString("F0"));
 
         return new Container(
             padding: EdgeInsets.All(18),

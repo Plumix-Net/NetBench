@@ -3,79 +3,76 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:NetBench.Features.TestRun.Presentation.Desktop"
+             xmlns:rep="using:NetBench.Features.Report.Presentation.Desktop"
              xmlns:ctrl="using:NetBench.Desktop.Controls"
              xmlns:l10n="using:NetBench.Localization"
-             mc:Ignorable="d" d:DesignWidth="1180" d:DesignHeight="840"
+             mc:Ignorable="d" d:DesignWidth="860" d:DesignHeight="800"
              x:Class="NetBench.Features.TestRun.Presentation.Desktop.TestRunView"
              x:DataType="vm:TestRunViewModel">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="40,32">
+    <ScrollViewer>
+        <StackPanel Margin="24,20,24,28">
 
-        <!-- Хлебные крошки: сценарий · target -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6">
-            <TextBlock Classes="crumbs" Text="{Binding Scenario.Name}" />
-            <TextBlock Classes="crumbs" Text="·" />
-            <TextBlock Classes="crumbs mono" Text="{Binding TargetLabel}" FontSize="12" />
-        </StackPanel>
+            <!-- Что происходит и сколько осталось; сам ход прогона виден по оси времени графиков -->
+            <TextBlock Classes="h1" Text="{Binding StatusText}" TextWrapping="Wrap" />
+            <TextBlock Classes="num" Text="{Binding SummaryText}" Foreground="{DynamicResource TextMid}"
+                       Margin="0,5,0,16" TextWrapping="Wrap" />
 
-        <!-- Запись + прогресс -->
-        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,16,0,18">
-            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                <Ellipse Classes="recdot" Width="8" Height="8" Fill="{DynamicResource Error}" />
-                <TextBlock Text="{Binding Root.TestRun.Recording, Source={x:Static l10n:Strings.Instance}}" FontSize="12" FontWeight="Bold"
-                           Foreground="{DynamicResource Error}" LetterSpacing="0.6" />
+            <rep:MetricsTableView DataContext="{Binding Metrics}" />
+
+            <!-- Причина ошибок: без неё «100% ошибок» ничего не говорит -->
+            <Border Margin="0,16,0,0" Background="{DynamicResource ErrorBg}" CornerRadius="6" Padding="14,10"
+                    IsVisible="{Binding TopErrorText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Text="{Binding TopErrorText}" TextWrapping="Wrap" Foreground="{DynamicResource Error}" />
+            </Border>
+
+            <!-- Графики: один под другим, с общей осью времени на всю длительность прогона -->
+            <StackPanel Margin="0,20,0,0">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                    <TextBlock Grid.Column="0" Classes="sechead" Text="{Binding Root.TestRun.LatencyChart, Source={x:Static l10n:Strings.Instance}}" />
+                    <!-- Обе линии подписаны, только когда их две -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasBaselineTimeline}">
+                        <Border Classes="mark" />
+                        <TextBlock Classes="label" Text="{Binding Root.Bench.NowLegend, Source={x:Static l10n:Strings.Instance}}" />
+                        <Border Classes="mark other" Margin="10,0,0,0" />
+                        <TextBlock Classes="label num" Text="{Binding Root.Bench.Baseline, Source={x:Static l10n:Strings.Instance}}" MaxWidth="180" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+                <ctrl:LineChart Height="210" Points="{Binding P95Points}" Reference="{Binding BaselineP95Points}" ReferenceName="{Binding Root.Bench.Baseline, Source={x:Static l10n:Strings.Instance}}" Span="{Binding DurationSeconds}"
+                                Unit="{Binding Root.Common.MillisecondsShort, Source={x:Static l10n:Strings.Instance}}" ShowTimeLabels="False" Margin="0,0,0,14"
+                                AutomationProperties.Name="{Binding Root.TestRun.LatencyChart, Source={x:Static l10n:Strings.Instance}}" />
+                <TextBlock Classes="sechead" Text="{Binding Root.TestRun.ThroughputChart, Source={x:Static l10n:Strings.Instance}}" Margin="0,0,0,6" />
+                <ctrl:LineChart Height="150" Points="{Binding RpsPoints}" Reference="{Binding BaselineRpsPoints}" ReferenceName="{Binding Root.Bench.Baseline, Source={x:Static l10n:Strings.Instance}}" Span="{Binding DurationSeconds}"
+                                Unit="{Binding Root.Common.Rps, Source={x:Static l10n:Strings.Instance}}"
+                                AutomationProperties.Name="{Binding Root.TestRun.ThroughputChart, Source={x:Static l10n:Strings.Instance}}" />
             </StackPanel>
-            <ProgressBar Grid.Column="1" Classes="slim" Margin="16,0"
-                         Minimum="0" Maximum="100" Value="{Binding ProgressPercent}"
-                         VerticalAlignment="Center" />
-            <TextBlock Grid.Column="2" Classes="mono" Text="{Binding TimeLabel}"
-                       FontSize="12" Foreground="{DynamicResource TextMid}"
-                       VerticalAlignment="Center" />
-        </Grid>
 
-        <!-- Live-метрики -->
-        <Grid Grid.Row="2" ColumnDefinitions="*,14,*,14,*,14,*,14,*" Margin="0,0,0,24">
-            <ctrl:MetricCard Grid.Column="0" Label="{Binding Root.TestRun.LiveRps, Source={x:Static l10n:Strings.Instance}}" Tone="Rps" ShowDot="True"
-                             Value="{Binding RpsText}" />
-            <ctrl:MetricCard Grid.Column="2" Label="{Binding Root.TestRun.LatencyP95, Source={x:Static l10n:Strings.Instance}}" Tone="Latency" ShowDot="True"
-                             Value="{Binding P95Text}" Unit="{Binding P95Unit}" />
-            <ctrl:MetricCard Grid.Column="4" Label="{Binding Root.Common.Errors, Source={x:Static l10n:Strings.Instance}}" ShowDot="True"
-                             Tone="{Binding ErrorTone}"
-                             Value="{Binding ErrorPctText}" Unit="{Binding Root.Common.Percent, Source={x:Static l10n:Strings.Instance}}" />
-            <ctrl:MetricCard Grid.Column="6" Label="{Binding Root.TestRun.TotalRequests, Source={x:Static l10n:Strings.Instance}}"
-                             Value="{Binding TotalText}" />
-            <ctrl:MetricCard Grid.Column="8" Label="{Binding Root.TestRun.Users, Source={x:Static l10n:Strings.Instance}}"
-                             Value="{Binding UsersText}" />
-        </Grid>
+            <!-- Коды ответов -->
+            <TextBlock Classes="sechead" Text="{Binding Root.Report.ResponseCodes, Source={x:Static l10n:Strings.Instance}}" Margin="0,24,0,8" />
+            <StackPanel HorizontalAlignment="Left" Width="420">
+                <Border Padding="0,0,0,6" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,90,80">
+                        <TextBlock Grid.Column="0" Classes="label" Text="{Binding Root.Report.Code, Source={x:Static l10n:Strings.Instance}}" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Root.Bench.Requests, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="2" Classes="label" Text="{Binding Root.Bench.Share, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                    </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding StatusRows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="rep:StatusRow">
+                            <Border Padding="0,7" BorderBrush="{DynamicResource GridLine}" BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="*,90,80">
+                                    <TextBlock Grid.Column="0" Classes="body num" Classes.bad="{Binding IsError}" Text="{Binding CodeLabel}" />
+                                    <TextBlock Grid.Column="1" Classes="body num" HorizontalAlignment="Right" Text="{Binding CountText}" />
+                                    <TextBlock Grid.Column="2" Classes="body num" HorizontalAlignment="Right" Text="{Binding PctText}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
 
-        <!-- Причина ошибок: без неё «100% ошибок» ничего не говорит -->
-        <Border Grid.Row="3" VerticalAlignment="Top" Margin="0,-8,0,20"
-                Background="{DynamicResource ErrorBannerBg}"
-                BorderBrush="{DynamicResource ErrorBannerBorder}" BorderThickness="1"
-                CornerRadius="8" Padding="16,10"
-                IsVisible="{Binding TopErrorText, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <TextBlock Text="{Binding TopErrorText}" FontSize="12" TextWrapping="Wrap"
-                       Foreground="{DynamicResource Error}" />
-        </Border>
-
-        <!-- Графики -->
-        <Grid Grid.Row="4" ColumnDefinitions="*,16,*" VerticalAlignment="Top">
-            <Border Grid.Column="0" Background="{DynamicResource BgCard}" CornerRadius="8" Padding="18">
-                <StackPanel Spacing="12">
-                    <TextBlock Classes="sechead" Text="{Binding Root.TestRun.ThroughputChart, Source={x:Static l10n:Strings.Instance}}" />
-                    <ctrl:LineChart Height="140" Points="{Binding RpsPoints}"
-                                    Stroke="{DynamicResource Rps}" />
-                </StackPanel>
-            </Border>
-            <Border Grid.Column="2" Background="{DynamicResource BgCard}" CornerRadius="8" Padding="18">
-                <StackPanel Spacing="12">
-                    <TextBlock Classes="sechead" Text="{Binding Root.TestRun.LatencyChart, Source={x:Static l10n:Strings.Instance}}" />
-                    <ctrl:LineChart Height="140" Points="{Binding P95Points}"
-                                    Stroke="{DynamicResource Latency}" />
-                </StackPanel>
-            </Border>
-        </Grid>
-
-    </Grid>
+        </StackPanel>
+    </ScrollViewer>
 
 </UserControl>

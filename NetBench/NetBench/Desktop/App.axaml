@@ -22,7 +22,13 @@
     </Application.Resources>
 
     <Application.Styles>
-        <FluentTheme />
+        <!-- Акцент Fluent (фокус, выбор в списках) — цвет данных из Colors.axaml, а не синий по умолчанию. -->
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Dark" Accent="#9B7BF2" />
+                <ColorPaletteResources x:Key="Light" Accent="#6337C8" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
         <StyleInclude Source="avares://NetBench/Desktop/Themes/Styles.axaml" />
     </Application.Styles>
 </Application>

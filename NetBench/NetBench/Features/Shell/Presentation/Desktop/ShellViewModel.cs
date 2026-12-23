@@ -1,174 +1,130 @@
-using System.Collections.Specialized;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NetBench.Desktop.Services;
+using NetBench.Features.Bench.Presentation.Desktop;
 using NetBench.Features.Report.Presentation.Desktop;
 using NetBench.Features.Scenarios.Presentation.Desktop;
-using NetBench.Features.TestRun.Presentation.Desktop;
-using NetBench.Desktop.Services;
-using NetBench.Localization;
 
 namespace NetBench.Features.Shell.Presentation.Desktop;
 
+/// <summary>Окно: сайдбар, открытая страница и команды меню, которые к ней относятся.</summary>
 public partial class ShellViewModel : ObservableObject
 {
+    private readonly INavigationService _navigation;
+    private BenchViewModel? _observedBench;
+
     public ScenarioListViewModel Sidebar { get; }
 
     [ObservableProperty]
     private ObservableObject? _currentPage;
 
-    private ScenarioViewModel? _observedScenario;
-    private TestRunViewModel? _observedRun;
-
     public ShellViewModel(INavigationService navigation, ScenarioListViewModel sidebar)
     {
         Sidebar = sidebar;
+        _navigation = navigation;
 
         navigation.PageChanged += OnPageChanged;
-        sidebar.PropertyChanged += OnSidebarPropertyChanged;
-        HookScenarios(sidebar.Scenarios);
 
         _ = sidebar.LoadCommand.ExecuteAsync(null);
     }
 
-    // ---- Состояние нижней панели запуска ----
+    /// <summary>Открытый «Стенд»; <c>null</c> — сценарий не выбран.</summary>
+    public BenchViewModel? Bench => CurrentPage as BenchViewModel;
 
-    public bool IsEmpty => Sidebar.Scenarios.Count == 0;
+    public bool IsRunning => Bench is { IsRunning: true };
 
-    public ScenarioViewModel? ActiveScenario => Sidebar.SelectedScenario;
+    private ReportViewModel? Report => Bench?.Report;
 
-    public bool IsRunBarVisible => ActiveScenario is not null && CurrentPage is not CompareViewModel;
+    // ---- Команды меню и сочетаний ----
 
-    public bool IsRunning => CurrentPage is TestRunViewModel { IsRunning: true };
-
-    public bool ShowRunButton => !IsRunning;
-
-    public bool ShowTargetHint => ActiveScenario is { HasValidTarget: false };
-
-    public string TargetHintText => ActiveScenario is { HasTarget: true }
-        ? Strings.Instance.Root.Shell.TargetInvalid
-        : Strings.Instance.Root.Shell.TargetRequired;
-
-    public bool IsReportOpen => CurrentPage is ReportViewModel;
-
-    [RelayCommand(CanExecute = nameof(CanRun))]
-    private async Task RunAsync()
-    {
-        if (ActiveScenario is not { } scenario)
-            return;
-
-        // Запуск из открытого редактора — с тем, что в нём набрано: сначала сохраняем черновик.
-        // Невалидный адрес не сохранится, и редактор уже показывает, что с ним не так.
-        if (CurrentPage is ScenarioEditorViewModel editor && editor.Scenario == scenario &&
-            !await editor.TrySaveAsync())
-            return;
-
-        await Sidebar.RunScenarioCommand.ExecuteAsync(scenario);
-    }
-
-    private bool CanRun() => ActiveScenario is not null && !IsRunning;
-
-    /// <summary>Редактор выбранного сценария — из отчёта и меню (кнопки строки сайдбара видны только при наведении).</summary>
     [RelayCommand(CanExecute = nameof(CanEdit))]
-    private void EditScenario()
-    {
-        if (ActiveScenario is { } scenario)
-            Sidebar.EditScenarioCommand.Execute(scenario);
-    }
-
-    private bool CanEdit() => ActiveScenario is not null && !IsRunning;
+    private Task RunAsync() => Bench?.RunCommand.ExecuteAsync(null) ?? Task.CompletedTask;
 
     [RelayCommand(CanExecute = nameof(IsRunning))]
-    private void Stop()
+    private void Stop() => Bench?.StopCommand.Execute(null);
+
+    /// <summary>Раскрыть или свернуть шаги, заголовки и тело.</summary>
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private void ToggleRequest() => Bench?.ToggleRequestPanelCommand.Execute(null);
+
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private Task SaveAsync() => Bench?.Editor.SaveCommand.ExecuteAsync(null) ?? Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private Task DuplicateAsync() => Sidebar.DuplicateScenarioCommand.ExecuteAsync(null);
+
+    private bool CanEdit() => Bench is { IsRunning: false };
+
+    [RelayCommand(CanExecute = nameof(IsReportOpen))]
+    private Task ExportJsonAsync() => Report?.ExportJsonCommand.ExecuteAsync(null) ?? Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(IsReportOpen))]
+    private Task ExportHtmlAsync() => Report?.ExportHtmlCommand.ExecuteAsync(null) ?? Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(IsReportOpen))]
+    private Task ExportCsvAsync() => Report?.ExportCsvCommand.ExecuteAsync(null) ?? Task.CompletedTask;
+
+    public bool IsReportOpen => Report is not null;
+
+    // ---- Закрытие окна ----
+
+    /// <summary>Окно можно закрыть, ни о чём не спрашивая.</summary>
+    public bool CanCloseNow => CurrentPage is not IGuardedPage { HasUnsavedWork: true };
+
+    /// <summary>
+    /// Перед закрытием окна: спросить о черновике или идущем прогоне и дождаться, пока отчёт
+    /// остановленного прогона сохранится. <c>false</c> — пользователь передумал.
+    /// </summary>
+    public async Task<bool> PrepareToCloseAsync()
     {
-        if (CurrentPage is TestRunViewModel run)
-            run.StopCommand.Execute(null);
+        if (!await _navigation.CanLeaveAsync())
+            return false;
+
+        if (Bench is { } bench)
+            await bench.StopAndSaveAsync();
+        return true;
     }
 
     // ---- Подписки ----
 
-    // ---- Меню: экспорт открытого отчёта ----
-
-    [RelayCommand(CanExecute = nameof(IsReportOpen))]
-    private Task ExportJsonAsync() => (CurrentPage as ReportViewModel)?.ExportJsonCommand.ExecuteAsync(null) ?? Task.CompletedTask;
-
-    [RelayCommand(CanExecute = nameof(IsReportOpen))]
-    private Task ExportHtmlAsync() => (CurrentPage as ReportViewModel)?.ExportHtmlCommand.ExecuteAsync(null) ?? Task.CompletedTask;
-
-    [RelayCommand(CanExecute = nameof(IsReportOpen))]
-    private Task ExportCsvAsync() => (CurrentPage as ReportViewModel)?.ExportCsvCommand.ExecuteAsync(null) ?? Task.CompletedTask;
-
     private void OnPageChanged(ObservableObject? page)
     {
-        if (_observedRun is not null)
+        if (_observedBench is not null)
         {
-            _observedRun.PropertyChanged -= OnRunPropertyChanged;
+            _observedBench.PropertyChanged -= OnBenchPropertyChanged;
 
-            // Ушли с экрана прогона (выбрали другой сценарий) — нагрузка не должна идти дальше
-            // невидимой: останавливаем, отчёт сохранится в историю.
-            if (_observedRun.IsRunning && !ReferenceEquals(page, _observedRun))
-                _observedRun.StopCommand.Execute(null);
+            // Ушли со «Стенда» — нагрузка не должна идти дальше невидимой: останавливаем,
+            // отчёт сохранится в историю.
+            if (!ReferenceEquals(page, _observedBench))
+                _observedBench.StopCommand.Execute(null);
         }
 
         CurrentPage = page;
 
-        _observedRun = page as TestRunViewModel;
-        if (_observedRun is not null)
-            _observedRun.PropertyChanged += OnRunPropertyChanged;
+        _observedBench = page as BenchViewModel;
+        if (_observedBench is not null)
+            _observedBench.PropertyChanged += OnBenchPropertyChanged;
 
-        RefreshRunBar();
+        RefreshCommands();
     }
 
-    private void OnSidebarPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnBenchPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        switch (e.PropertyName)
-        {
-            case nameof(ScenarioListViewModel.SelectedScenario):
-                if (_observedScenario is not null)
-                    _observedScenario.PropertyChanged -= OnScenarioPropertyChanged;
-                _observedScenario = Sidebar.SelectedScenario;
-                if (_observedScenario is not null)
-                    _observedScenario.PropertyChanged += OnScenarioPropertyChanged;
-                OnPropertyChanged(nameof(ActiveScenario));
-                RefreshRunBar();
-                break;
-
-            case nameof(ScenarioListViewModel.Scenarios):
-                HookScenarios(Sidebar.Scenarios);
-                OnPropertyChanged(nameof(IsEmpty));
-                break;
-        }
+        if (e.PropertyName is nameof(BenchViewModel.IsRunning) or nameof(BenchViewModel.Report))
+            RefreshCommands();
     }
 
-    private void HookScenarios(ObservableCollection<ScenarioViewModel> scenarios) =>
-        scenarios.CollectionChanged += OnScenariosCollectionChanged;
-
-    private void OnScenariosCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
-        OnPropertyChanged(nameof(IsEmpty));
-
-    private void OnScenarioPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private void RefreshCommands()
     {
-        if (e.PropertyName is nameof(ScenarioViewModel.Target) or nameof(ScenarioViewModel.HasTarget))
-            RefreshRunBar();
-    }
-
-    private void OnRunPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(TestRunViewModel.IsRunning))
-            RefreshRunBar();
-    }
-
-    private void RefreshRunBar()
-    {
-        OnPropertyChanged(nameof(IsRunBarVisible));
+        OnPropertyChanged(nameof(Bench));
         OnPropertyChanged(nameof(IsRunning));
-        OnPropertyChanged(nameof(ShowRunButton));
-        OnPropertyChanged(nameof(ShowTargetHint));
-        OnPropertyChanged(nameof(TargetHintText));
         OnPropertyChanged(nameof(IsReportOpen));
         RunCommand.NotifyCanExecuteChanged();
         StopCommand.NotifyCanExecuteChanged();
-        EditScenarioCommand.NotifyCanExecuteChanged();
+        ToggleRequestCommand.NotifyCanExecuteChanged();
+        SaveCommand.NotifyCanExecuteChanged();
+        DuplicateCommand.NotifyCanExecuteChanged();
         ExportJsonCommand.NotifyCanExecuteChanged();
         ExportHtmlCommand.NotifyCanExecuteChanged();
         ExportCsvCommand.NotifyCanExecuteChanged();

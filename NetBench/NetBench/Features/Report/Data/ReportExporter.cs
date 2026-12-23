@@ -19,6 +19,7 @@ public static class ReportExporter
             StartedAt: report.StartedAt,
             FinishedAt: report.FinishedAt,
             DurationSeconds: Math.Round(s.Elapsed.TotalSeconds, 1),
+            StoppedEarly: report.StoppedEarly,
             RequestsPerSecond: Math.Round(s.RequestsPerSecond, 1),
             TotalRequests: s.TotalRequests,
             ErrorCount: s.ErrorCount,
@@ -49,6 +50,7 @@ public static class ReportExporter
         sb.AppendLine($"started_at,{report.StartedAt.ToString("O", inv)}");
         sb.AppendLine($"finished_at,{report.FinishedAt.ToString("O", inv)}");
         sb.AppendLine($"duration_s,{s.Elapsed.TotalSeconds.ToString("F1", inv)}");
+        sb.AppendLine($"stopped_early,{(report.StoppedEarly ? "true" : "false")}");
         sb.AppendLine($"rps,{s.RequestsPerSecond.ToString("F1", inv)}");
         sb.AppendLine($"total_requests,{s.TotalRequests.ToString(inv)}");
         sb.AppendLine($"error_count,{s.ErrorCount.ToString(inv)}");
@@ -114,7 +116,7 @@ public static class ReportExporter
             errorSection.Append("</table>");
         }
 
-        // Палитра — токены дизайн-системы NetBench (тёмная тема).
+        // Палитра — Desktop/Themes/Colors.axaml; тема — как у читателя.
         return $$"""
             <!DOCTYPE html>
             <html lang="{{culture.Name}}">
@@ -122,32 +124,34 @@ public static class ReportExporter
             <meta charset="utf-8">
             <title>NetBench · {{Html(report.Scenario.Name)}}</title>
             <style>
-            body{background:#101014;color:#EDEDF0;font-family:Inter,system-ui,sans-serif;margin:0;padding:40px}
-            .mono{font-family:'JetBrains Mono',SF Mono,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
-            h1{font-size:22px;font-weight:800;color:#fff;margin:0 0 4px}
-            .target{color:#8A8A94;font-size:13px}
-            .meta{color:#6A6A74;font-size:12px;margin-top:8px}
-            .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:26px 0}
-            .card{background:#1E1E24;border-radius:8px;padding:16px 18px}
-            .card .l{font-size:11px;color:#8A8A94;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
-            .card .v{font-size:30px;font-weight:800;margin-top:8px}
-            .rps{color:#1E90FF}.lat{color:#FFA500}.err{color:#FF4D4F}.ok{color:#52C41A}
-            table{border-collapse:collapse;background:#1E1E24;border-radius:8px;overflow:hidden;min-width:420px}
-            th,td{text-align:left;padding:10px 18px;border-bottom:1px solid #232329;font-size:13px}
-            th{background:#16161A;color:#6A6A74;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
-            h2{font-size:12px;font-weight:700;color:#8A8A94;text-transform:uppercase;letter-spacing:.05em;margin:26px 0 14px}
+            :root{color-scheme:light dark;--bg:#fff;--text:#18181A;--mid:#48484D;--dim:#66666C;--line:#DDDDE0;--err:#BF2F1C}
+            @media (prefers-color-scheme:dark){:root{--bg:#1D1D1F;--text:#F2F2F3;--mid:#BDBDC2;--dim:#A0A0A6;--line:#3A3A3D;--err:#FF8370} }
+            body{background:var(--bg);color:var(--text);font:13px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:0;padding:32px}
+            .mono{font-family:'JetBrains Mono',SF Mono,Menlo,Consolas,monospace}
+            h1{font-size:20px;font-weight:600;margin:0 0 4px}
+            .target{color:var(--mid)}
+            .meta{color:var(--dim);font-size:12px;margin-top:6px}
+            .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:22px 0;padding:12px 0;border:solid var(--line);border-width:1px 0}
+            .card .l{font-size:12px;color:var(--dim)}
+            .card .v{font-size:22px;font-weight:600}
+            .card .v span{font-size:14px;font-weight:400;margin-left:4px}
+            .err{color:var(--err)}
+            table{border-collapse:collapse;min-width:420px}
+            th,td{text-align:left;padding:8px 24px 8px 0;border-bottom:1px solid var(--line)}
+            th{color:var(--dim);font-size:12px;font-weight:400}
+            h2{font-size:13px;font-weight:600;margin:26px 0 4px}
             </style>
             </head>
             <body>
             <h1>{{Html(report.Scenario.Name)}}</h1>
             <div class="target mono">{{Html(report.Scenario.Target)}}</div>
-            <div class="meta mono">{{Html(strings.Report.Meta(report.StartedAt.ToLocalTime().ToString("g"), s.Elapsed.TotalSeconds.ToString("F0")))}}</div>
+            <div class="meta mono">{{Html(ReportText.Meta(report))}}</div>
             <div class="cards">
-            <div class="card"><div class="l">{{Html(strings.Common.Rps)}}</div><div class="v mono rps">{{s.RequestsPerSecond.ToString("N0", inv)}}</div></div>
-            <div class="card"><div class="l">{{Html(strings.Common.P50)}}</div><div class="v mono lat">{{s.LatencyP50Ms.ToString("F0", inv)}}<span style="font-size:15px">{{Html(strings.Common.MillisecondsShort)}}</span></div></div>
-            <div class="card"><div class="l">{{Html(strings.Common.P95)}}</div><div class="v mono lat">{{s.LatencyP95Ms.ToString("F0", inv)}}<span style="font-size:15px">{{Html(strings.Common.MillisecondsShort)}}</span></div></div>
-            <div class="card"><div class="l">{{Html(strings.Common.P99)}}</div><div class="v mono lat">{{s.LatencyP99Ms.ToString("F0", inv)}}<span style="font-size:15px">{{Html(strings.Common.MillisecondsShort)}}</span></div></div>
-            <div class="card"><div class="l">{{Html(strings.Report.Html.Errors)}}</div><div class="v mono {{(s.ErrorRate >= 0.05 ? "err" : "ok")}}">{{(s.ErrorRate * 100).ToString("F1", inv)}}<span style="font-size:15px">{{Html(strings.Common.Percent)}}</span></div></div>
+            <div class="card"><div class="l">{{Html(strings.Common.Rps)}}</div><div class="v">{{s.RequestsPerSecond.ToString("N0", inv)}}</div></div>
+            <div class="card"><div class="l">{{Html(strings.Common.P50)}}</div><div class="v">{{s.LatencyP50Ms.ToString("F0", inv)}}<span>{{Html(strings.Common.MillisecondsShort)}}</span></div></div>
+            <div class="card"><div class="l">{{Html(strings.Common.P95)}}</div><div class="v">{{s.LatencyP95Ms.ToString("F0", inv)}}<span>{{Html(strings.Common.MillisecondsShort)}}</span></div></div>
+            <div class="card"><div class="l">{{Html(strings.Common.P99)}}</div><div class="v">{{s.LatencyP99Ms.ToString("F0", inv)}}<span>{{Html(strings.Common.MillisecondsShort)}}</span></div></div>
+            <div class="card"><div class="l">{{Html(strings.Report.Html.Errors)}}</div><div class="v{{(s.ErrorRate >= 0.05 ? " err" : "")}}">{{(s.ErrorRate * 100).ToString("F1", inv)}}<span>{{Html(strings.Common.Percent)}}</span></div></div>
             </div>
             <h2>{{Html(strings.Report.Html.ResponseCodes)}}</h2>
             <table><tr><th>{{Html(strings.Report.Html.Code)}}</th><th>{{Html(strings.Report.Html.Count)}}</th><th>{{Html(strings.Common.Percent)}}</th></tr>{{statusRows}}</table>
@@ -174,6 +178,7 @@ public sealed record ReportExportDto(
     DateTime StartedAt,
     DateTime FinishedAt,
     double DurationSeconds,
+    bool StoppedEarly,
     double RequestsPerSecond,
     long TotalRequests,
     long ErrorCount,

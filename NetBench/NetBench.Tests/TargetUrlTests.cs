@@ -6,6 +6,31 @@ namespace NetBench.Tests;
 public class TargetUrlTests
 {
     [Theory]
+    [InlineData("https://api.shop.dev", "orders", "https://api.shop.dev/orders")]
+    [InlineData("https://api.shop.dev", "/orders", "https://api.shop.dev/orders")]
+    [InlineData("https://api.shop.dev/v1/", "/orders?q=1", "https://api.shop.dev/v1/orders?q=1")]
+    [InlineData("https://api.shop.dev/v1/", "orders", "https://api.shop.dev/v1/orders")]
+    [InlineData("https://api.shop.dev/search", "?q=1", "https://api.shop.dev/search?q=1")]
+    [InlineData("https://api.shop.dev/v1/", "/", "https://api.shop.dev/v1/")]
+    [InlineData("https://api.shop.dev/v1", "", "https://api.shop.dev/v1")]
+    [InlineData("https://api.shop.dev/v1", null, "https://api.shop.dev/v1")]
+    public void CombinesStepPathWithTarget(string target, string? path, string expected) =>
+        Assert.Equal(expected, TargetUrl.Combine(target, path));
+
+    [Theory]
+    [InlineData("orders")]
+    [InlineData(".evil.com/x")]
+    [InlineData("@evil.com/x")]
+    [InlineData(":8080/x")]
+    public void StepPathNeverChangesTheHost(string path)
+    {
+        var url = new Uri(TargetUrl.Combine("https://api.shop.dev", path));
+
+        Assert.Equal("api.shop.dev", url.Host);
+        Assert.Equal(443, url.Port);
+    }
+
+    [Theory]
     [InlineData("https://api.example.com")]
     [InlineData("http://localhost:8080/health")]
     [InlineData("  https://example.com/path?q=1  ")]

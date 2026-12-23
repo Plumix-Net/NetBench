@@ -6,68 +6,82 @@ using NetBench.Features.TestRun.Data;
 using NetBench.Features.Scenarios.Domain;
 using NetBench.Features.TestRun.Domain;
 using NetBench.Features.Report.Data;
+using NetBench.Features.Report.Domain;
 using NetBench.Features.Report.Presentation.Desktop;
 using NetBench.Desktop.Services;
 using NetBench.Localization;
 
 namespace NetBench.Features.TestRun.Presentation.Desktop;
 
-public partial class TestRunViewModel : ObservableObject, IAsyncDisposable
+/// <summary>Идущий прогон внутри «Стенда»; начинается сразу при создании.</summary>
+public partial class TestRunViewModel : ObservableObject, IGuardedPage, IAsyncDisposable
 {
     private readonly LoadEngine _engine;
-    private readonly INavigationService _navigation;
     private readonly IReportStore _reports;
-    private readonly Func<TestRunReport, ReportViewModel> _createReport;
+    private readonly IConfirmationDialog _dialog;
     private CancellationTokenSource? _cts;
+    private TestRunReport? _report;
+    private bool _leaveConfirmed;
 
     public LoadScenario Scenario { get; }
 
     [ObservableProperty] private TestRunStats? _currentStats;
     [ObservableProperty] private bool _isRunning;
 
-    // Отформатированные значения для карточек метрик
-    [ObservableProperty] private string _rpsText = "0";
-    [ObservableProperty] private string _p95Text = Strings.Instance.Root.TestRun.NoValue;
-    [ObservableProperty] private string _p95Unit = "";
-    [ObservableProperty] private string _errorPctText = "0.0";
-    [ObservableProperty] private MetricTone _errorTone = MetricTone.Success;
-    [ObservableProperty] private string _totalText = "0";
-    [ObservableProperty] private string _usersText = "0";
+    [ObservableProperty] private MetricsTable _metrics;
+    [ObservableProperty] private string _summaryText = "";
+    [ObservableProperty] private IReadOnlyList<StatusRow> _statusRows = [];
 
     /// <summary>Самая частая причина запросов без ответа — чтобы 100% ошибок не оставались загадкой.</summary>
     [ObservableProperty] private string? _topErrorText;
 
-    [ObservableProperty] private double _progressPercent;
-    [ObservableProperty] private string _timeLabel;
+    /// <summary>Заголовок экрана: прогон идёт, сколько осталось.</summary>
+    [ObservableProperty] private string _statusText;
 
     public ObservableCollection<ChartPoint> RpsPoints { get; } = [];
     public ObservableCollection<ChartPoint> P95Points { get; } = [];
 
-    public string TargetLabel => Scenario.Target;
+    /// <summary>
+    /// Эталон, если прогон идёт с теми же условиями, — серой линией под живой. Разницу до конца прогона
+    /// не считаем: цифры ещё меняются.
+    /// </summary>
+    public TestRunReport? Baseline { get; }
+
+    public ObservableCollection<ChartPoint>? BaselineRpsPoints { get; }
+    public ObservableCollection<ChartPoint>? BaselineP95Points { get; }
+    public bool HasBaselineTimeline => BaselineRpsPoints is { Count: > 0 };
+
+    /// <summary>Прогон закончился или остановлен, отчёт уже в истории; <c>null</c> — прогон так и не начался.</summary>
+    public event Action<TestRunReport?>? Completed;
+
+    public double DurationSeconds => Scenario.Load.Duration.TotalSeconds;
 
     public TestRunViewModel(
         LoadScenario scenario,
-        INavigationService navigation,
         IReportStore reports,
-        Func<TestRunReport, ReportViewModel> createReport)
+        IBaselineStore baselines,
+        IConfirmationDialog dialog)
     {
         Scenario = scenario;
-        _navigation = navigation;
         _reports = reports;
-        _createReport = createReport;
-        _timeLabel = $"00:00 / {Format(scenario.Load.Duration)}";
+        _dialog = dialog;
+        _statusText = RunStatus(TimeSpan.Zero, scenario.Load.Duration);
+
+        if (baselines.Get(scenario.Id) is { } baseline &&
+            RunComparison.Difference(scenario, baseline.Scenario) == ConditionDifference.None)
+        {
+            Baseline = baseline;
+            BaselineRpsPoints = ReportFormatting.RpsTimeline(baseline);
+            BaselineP95Points = ReportFormatting.LatencyTimeline(baseline);
+        }
+
+        _metrics = Table(new TestRunStats());
+        _summaryText = Summary(0, 0);
 
         _engine = new LoadEngine();
         _engine.StatsUpdated += stats => Dispatcher.UIThread.Post(() => ApplyStats(stats));
-        _engine.RunCompleted += report => Dispatcher.UIThread.Post(() =>
-        {
-            _reports.Save(report);
-            // Пользователь мог уйти на другой сценарий (прогон тогда остановлен) — не выдёргиваем его обратно.
-            if (ReferenceEquals(_navigation.Current, this))
-                _navigation.NavigateTo(_createReport(report));
-        });
+        _engine.RunCompleted += report => _report = report;
 
-        // Экран прогона открывается уже «записывающим» — запуск сразу
         StartCommand.Execute(null);
     }
 
@@ -82,17 +96,20 @@ public partial class TestRunViewModel : ObservableObject, IAsyncDisposable
         }
         catch (OperationCanceledException)
         {
-            // «Стоп» или движок сам остановил прогон (битый запрос) — отчёт всё равно придёт
+            // «Стоп» или движок сам остановил прогон (битый запрос) — отчёт уже пришёл
             // через RunCompleted (finally движка)
         }
         catch (ArgumentException)
         {
             // Невалидный Target: прогон не начался. Сюда не попадаем — адрес проверяется до запуска.
-            _navigation.NavigateTo(null);
         }
         finally
         {
+            // Сначала история, потом «закончился»: экран сразу переходит с живой строки на отчёт.
+            if (_report is not null)
+                _reports.Save(_report);
             IsRunning = false;
+            Completed?.Invoke(_report);
             // Движок одноразовый: освобождаем HttpClient и его пул соединений сразу после прогона.
             await DisposeAsync();
         }
@@ -105,46 +122,75 @@ public partial class TestRunViewModel : ObservableObject, IAsyncDisposable
             _cts?.Cancel();
     }
 
+    public bool HasUnsavedWork => IsRunning;
+
+    public async Task<bool> CanLeaveAsync()
+    {
+        if (!IsRunning || _leaveConfirmed || _cts is { IsCancellationRequested: true })
+            return true;
+
+        var strings = Strings.Instance.Root.TestRun;
+        var elapsed = CurrentStats?.Elapsed ?? TimeSpan.Zero;
+        var choice = await _dialog.AskAsync(new DialogQuestion(
+            strings.LeaveTitle,
+            strings.LeaveMessage(elapsed.TotalSeconds.ToString("F0"), Scenario.Load.Duration.TotalSeconds.ToString("0.#")),
+            strings.LeaveConfirm,
+            strings.LeaveStay,
+            IsDestructive: true));
+
+        // Останавливает прогон сам уход со страницы (ShellViewModel): до него нагрузка ещё идёт.
+        return _leaveConfirmed = choice == DialogChoice.Primary;
+    }
+
+    /// <summary>Остановить прогон и дождаться, пока отчёт попадёт в историю, — перед закрытием окна.</summary>
+    public Task StopAndSaveAsync()
+    {
+        Stop();
+        return StartCommand.ExecutionTask ?? Task.CompletedTask;
+    }
+
     private void ApplyStats(TestRunStats stats)
     {
         CurrentStats = stats;
 
-        // Во время прогона — живые цифры за последний интервал: средний с начала RPS сглаживает
-        // всё в плоскую линию и не показывает, что сервер «лёг» на середине. Средние — в отчёте.
-        RpsText = stats.CurrentRequestsPerSecond.ToString("N0");
-        P95Text = stats.RespondedRequests > 0
-            ? ReportFormatting.Ms(stats.IntervalLatencyP95Ms > 0 ? stats.IntervalLatencyP95Ms : stats.LatencyP95Ms)
-            : Strings.Instance.Root.TestRun.NoValue;
-        P95Unit = stats.RespondedRequests > 0 ? Strings.Instance.Root.Common.MillisecondsShort : "";
-        ErrorPctText = (stats.ErrorRate * 100).ToString("F1");
-        ErrorTone = stats.ErrorRate >= 0.05 ? MetricTone.Error : MetricTone.Success;
-        TotalText = stats.TotalRequests.ToString("N0");
-        UsersText = $"{stats.ActiveUsers:N0} / {Scenario.Load.ConcurrentUsers:N0}";
+        Metrics = Table(stats);
+        SummaryText = Summary(stats.ActiveUsers, stats.TotalRequests);
+        StatusRows = ReportFormatting.StatusRows(_engine.CurrentStatusCodes());
         TopErrorText = stats.TopError is { } error
             ? Strings.Instance.Root.TestRun.TopError(ErrorText.Label(error.Kind), ErrorText.Hint(error.Kind))
             : null;
 
-        var duration = Scenario.Load.Duration;
-        ProgressPercent = duration > TimeSpan.Zero
-            ? Math.Min(100, stats.Elapsed / duration * 100)
-            : 0;
-        var elapsed = stats.Elapsed > duration ? duration : stats.Elapsed;
-        TimeLabel = $"{Format(elapsed)} / {Format(duration)}";
+        StatusText = RunStatus(stats.Elapsed, Scenario.Load.Duration);
 
-        var t = stats.Elapsed.TotalSeconds;
-        AddPoint(RpsPoints, t, stats.CurrentRequestsPerSecond);
-        if (stats.IntervalLatencyP95Ms > 0)
-            AddPoint(P95Points, t, stats.IntervalLatencyP95Ms);
+        RpsPoints.Add(new ChartPoint(stats.Elapsed.TotalSeconds, stats.CurrentRequestsPerSecond));
+        P95Points.Add(ReportFormatting.LatencyPoint(stats));
     }
 
-    private static string Format(TimeSpan time) =>
-        $"{(int)time.TotalMinutes:00}:{time.Seconds:00}";
+    private MetricsTable Table(TestRunStats stats) => new(
+        MetricsRow.Live(stats),
+        Baseline is null ? null : MetricsRow.Of(Strings.Instance.Root.Bench.BaselineRow, Baseline.Summary));
 
-    private static void AddPoint(ObservableCollection<ChartPoint> pts, double x, double y)
+    private string Summary(int activeUsers, long requests)
     {
-        pts.Add(new ChartPoint(x, y));
-        if (pts.Count > 240)
-            pts.RemoveAt(0);
+        var strings = Strings.Instance.Root.Bench;
+        var text = strings.LiveSummary(
+            activeUsers.ToString("N0"), Scenario.Load.ConcurrentUsers.ToString("N0"), requests.ToString("N0"));
+        return HasBaselineTimeline
+            ? $"{text} {strings.BaselineLine(ReportFormatting.When(Baseline!.StartedAt, DateTime.Now))}"
+            : text;
+    }
+
+    /// <summary>«Идёт прогон, осталось 11 секунд»; последние запросы дорабатывают уже после срока.</summary>
+    public static string RunStatus(TimeSpan elapsed, TimeSpan duration)
+    {
+        var strings = Strings.Instance.Root.TestRun;
+        var left = (int)Math.Ceiling((duration - elapsed).TotalSeconds);
+        return left switch
+        {
+            <= 0 => strings.Finishing,
+            <= 120 => strings.Running(left),
+            _ => strings.RunningTime($"{left / 60}:{left % 60:00}"),
+        };
     }
 
     private bool _disposed;

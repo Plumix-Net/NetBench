@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using CommunityToolkit.Mvvm.ComponentModel;
+using NetBench.Features.Bench.Presentation.Desktop;
 using NetBench.Features.Report.Presentation.Desktop;
 using NetBench.Features.Scenarios.Presentation.Desktop;
 using NetBench.Features.Shell.Presentation.Desktop;
@@ -15,10 +16,9 @@ public sealed class ViewLocator : IDataTemplate
     {
         [typeof(ShellViewModel)]          = static () => new ShellView(),
         [typeof(ScenarioListViewModel)]   = static () => new ScenarioListView(),
-        [typeof(ScenarioEditorViewModel)] = static () => new ScenarioEditorView(),
+        [typeof(BenchViewModel)]          = static () => new BenchView(),
         [typeof(TestRunViewModel)]        = static () => new TestRunView(),
         [typeof(ReportViewModel)]         = static () => new ReportView(),
-        [typeof(CompareViewModel)]        = static () => new CompareView(),
     };
 
     public Control? Build(object? param) =>

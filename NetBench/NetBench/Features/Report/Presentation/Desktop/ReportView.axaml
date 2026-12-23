@@ -3,196 +3,174 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:NetBench.Features.Report.Presentation.Desktop"
+             xmlns:rep="using:NetBench.Features.Report.Presentation.Desktop"
              xmlns:ctrl="using:NetBench.Desktop.Controls"
              xmlns:l10n="using:NetBench.Localization"
-             xmlns:shell="using:NetBench.Features.Shell.Presentation.Desktop"
-             mc:Ignorable="d" d:DesignWidth="1180" d:DesignHeight="900"
+             mc:Ignorable="d" d:DesignWidth="860" d:DesignHeight="900"
              x:Class="NetBench.Features.Report.Presentation.Desktop.ReportView"
              x:DataType="vm:ReportViewModel">
 
-    <UserControl.Styles>
-        <!-- Тона строк таблицы кодов ответов -->
-        <Style Selector="TextBlock.success"><Setter Property="Foreground" Value="{DynamicResource Success}" /></Style>
-        <Style Selector="TextBlock.info"><Setter Property="Foreground" Value="{DynamicResource Rps}" /></Style>
-        <Style Selector="TextBlock.warn"><Setter Property="Foreground" Value="{DynamicResource Latency}" /></Style>
-        <Style Selector="TextBlock.error"><Setter Property="Foreground" Value="{DynamicResource Error}" /></Style>
-        <Style Selector="Ellipse.success"><Setter Property="Fill" Value="{DynamicResource Success}" /></Style>
-        <Style Selector="Ellipse.info"><Setter Property="Fill" Value="{DynamicResource Rps}" /></Style>
-        <Style Selector="Ellipse.warn"><Setter Property="Fill" Value="{DynamicResource Latency}" /></Style>
-        <Style Selector="Ellipse.error"><Setter Property="Fill" Value="{DynamicResource Error}" /></Style>
-    </UserControl.Styles>
-
     <ScrollViewer>
-        <StackPanel Margin="40,32">
+        <StackPanel Margin="24,20,24,28">
 
-            <TextBlock Classes="crumbs" Text="{Binding Root.Report.Breadcrumb, Source={x:Static l10n:Strings.Instance}}" Margin="0,0,0,16" />
-
-            <!-- Баннер: все запросы упали -->
-            <Border Background="{DynamicResource ErrorBannerBg}"
-                    BorderBrush="{DynamicResource ErrorBannerBorder}" BorderThickness="1"
-                    CornerRadius="8" Padding="20,16" Margin="0,0,0,24"
-                    IsVisible="{Binding AllFailed}">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <Panel Width="18" Height="18" VerticalAlignment="Center">
-                        <Ellipse Stroke="{DynamicResource Error}" StrokeThickness="1.6" />
-                        <Path Data="M6,6 L12,12 M12,6 L6,12"
-                              Stroke="{DynamicResource Error}" StrokeThickness="1.6" StrokeLineCap="Round" />
-                    </Panel>
-                    <TextBlock Text="{Binding AllFailedText}" TextWrapping="Wrap" MaxWidth="900"
-                               FontSize="13" Foreground="{DynamicResource Error}" VerticalAlignment="Center" />
+            <!-- Чем кончился прогон -->
+            <TextBlock Classes="h1" Classes.bad="{Binding AllFailed}" Text="{Binding Title}" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,16">
+                <TextBlock Grid.Column="0" Classes="num" Text="{Binding SummaryText}" TextWrapping="Wrap" Margin="0,0,16,0"
+                           Foreground="{DynamicResource TextMid}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                            IsVisible="{Binding CanCompare}">
+                    <TextBlock Classes="label" Text="{Binding Root.Bench.CompareWith, Source={x:Static l10n:Strings.Instance}}" VerticalAlignment="Center" />
+                    <ComboBox ItemsSource="{Binding CompareOptions}" SelectedItem="{Binding SelectedCompare}"
+                              MaxWidth="220" MaxDropDownHeight="420"
+                              AutomationProperties.Name="{Binding Root.Bench.CompareWith, Source={x:Static l10n:Strings.Instance}}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CompareOption">
+                                <TextBlock Classes="num" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </StackPanel>
+            </Grid>
+
+            <Border Background="{DynamicResource ErrorBg}" CornerRadius="6" Padding="14,10" Margin="0,0,0,16"
+                    IsVisible="{Binding AllFailed}">
+                <TextBlock Text="{Binding AllFailedText}" TextWrapping="Wrap" Foreground="{DynamicResource Error}" />
             </Border>
 
-            <!-- Сводка -->
-            <Border Background="{DynamicResource BgCard}" CornerRadius="8"
-                    Padding="26,22" Margin="0,0,0,24">
-                <!-- Кнопки — отдельной строкой: в окне 1100 px пять кнопок рядом с текстом обрезали адрес и дату. -->
-                <Grid RowDefinitions="Auto,Auto">
-                    <StackPanel Grid.Row="0" Spacing="4">
-                        <TextBlock Text="{Binding ScenarioName}" FontSize="19" FontWeight="ExtraBold"
-                                   Foreground="{DynamicResource TextHi}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Classes="mono" Text="{Binding TargetText}"
-                                   Foreground="{DynamicResource TextMid}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Classes="mono" Text="{Binding MetaText}" FontSize="12"
-                                   Foreground="{DynamicResource TextDim}" Margin="0,6,0,0"
-                                   TextTrimming="CharacterEllipsis" />
-                        <TextBlock Classes="mono" Text="{Binding TotalsText}" FontSize="12"
-                                   Foreground="{DynamicResource TextDim}" TextTrimming="CharacterEllipsis" />
+            <!-- С тех пор настройки поменяли: что было тогда -->
+            <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="0,11"
+                    IsVisible="{Binding HasDifference}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <TextBlock Classes="sechead" Text="{Binding Root.Bench.DifferentSettings, Source={x:Static l10n:Strings.Instance}}" />
+                        <TextBlock Classes="num" Text="{Binding SettingsDifference}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextMid}" />
                     </StackPanel>
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,16,0,0">
-                        <Button Classes="ghost" Content="{Binding Root.Scenarios.Edit, Source={x:Static l10n:Strings.Instance}}"
-                                Command="{Binding $parent[shell:ShellView].((shell:ShellViewModel)DataContext).EditScenarioCommand, FallbackValue={x:Null}}" />
-                        <Button Classes="ghost" Content="{Binding Root.Report.ExportJson, Source={x:Static l10n:Strings.Instance}}" Command="{Binding ExportJsonCommand}" />
-                        <Button Classes="ghost" Content="{Binding Root.Report.ExportHtml, Source={x:Static l10n:Strings.Instance}}" Command="{Binding ExportHtmlCommand}" />
-                        <Button Classes="ghost" Content="{Binding Root.Report.ExportCsv, Source={x:Static l10n:Strings.Instance}}" Command="{Binding ExportCsvCommand}" />
-                        <Button Classes="run" Content="{Binding Root.Report.CompareAction, Source={x:Static l10n:Strings.Instance}}" Command="{Binding CompareCommand}" />
-                    </StackPanel>
+                    <Button Grid.Column="1" Classes="ghost" VerticalAlignment="Center" Content="{Binding Root.Bench.Restore, Source={x:Static l10n:Strings.Instance}}"
+                            Command="{Binding RestoreSettingsCommand}" />
                 </Grid>
             </Border>
 
-            <!-- Метрики -->
-            <Grid ColumnDefinitions="*,14,*,14,*,14,*,14,*" Margin="0,0,0,26">
-                <ctrl:MetricCard Grid.Column="0" Label="{Binding Root.Common.AvgRps, Source={x:Static l10n:Strings.Instance}}" Tone="Rps" Value="{Binding RpsText}" />
-                <ctrl:MetricCard Grid.Column="2" Label="{Binding Root.Common.P50, Source={x:Static l10n:Strings.Instance}}" Tone="Latency" Value="{Binding P50Text}" Unit="{Binding LatencyUnit}" />
-                <ctrl:MetricCard Grid.Column="4" Label="{Binding Root.Common.P95, Source={x:Static l10n:Strings.Instance}}" Tone="Latency" Value="{Binding P95Text}" Unit="{Binding LatencyUnit}" />
-                <ctrl:MetricCard Grid.Column="6" Label="{Binding Root.Common.P99, Source={x:Static l10n:Strings.Instance}}" Tone="Latency" Value="{Binding P99Text}" Unit="{Binding LatencyUnit}" />
-                <ctrl:MetricCard Grid.Column="8" Label="{Binding Root.Common.Errors, Source={x:Static l10n:Strings.Instance}}" Tone="{Binding ErrorTone}"
-                                 Value="{Binding ErrorPctText}" Unit="{Binding Root.Common.Percent, Source={x:Static l10n:Strings.Instance}}" />
-            </Grid>
+            <!-- С чем сравниваем, если условия были другими -->
+            <StackPanel IsVisible="{Binding HasConditions}" Margin="0,0,0,20">
+                <TextBlock Classes="sechead" Text="{Binding Root.Bench.ConditionsDiffer, Source={x:Static l10n:Strings.Instance}}" Margin="0,0,0,10"
+                           TextWrapping="Wrap" IsVisible="{Binding HasConditionsTitle}" />
+                <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="0,0,0,6">
+                    <Grid ColumnDefinitions="*,2*,2*">
+                        <TextBlock Grid.Column="0" Classes="label" Text="{Binding Root.Bench.WhatDiffered, Source={x:Static l10n:Strings.Instance}}" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Root.Bench.ThisRun, Source={x:Static l10n:Strings.Instance}}" />
+                        <TextBlock Grid.Column="2" Classes="label num" Text="{Binding OtherLabel}" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Conditions}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ConditionRow">
+                            <Border Padding="0,7" BorderBrush="{DynamicResource GridLine}" BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="*,2*,2*">
+                                    <TextBlock Grid.Column="0" Text="{Binding Label}" Foreground="{DynamicResource TextMid}" Margin="0,0,12,0" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="1" Classes="body num" Classes.mono="{Binding IsAddress}" Text="{Binding Value}" Margin="0,0,12,0" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="2" Classes="body num" Classes.mono="{Binding IsAddress}" Text="{Binding OtherValue}" TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <vm:MetricsTableView DataContext="{Binding Metrics}" />
+
+            <!-- Ход прогона: у отчётов из истории его нет -->
+            <StackPanel IsVisible="{Binding HasTimeline}" Margin="0,20,0,0">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6" IsVisible="{Binding HasLatency}">
+                    <TextBlock Grid.Column="0" Classes="sechead" Text="{Binding Root.TestRun.LatencyChart, Source={x:Static l10n:Strings.Instance}}" />
+                    <!-- Обе линии подписаны, только когда их две -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasOtherTimeline}">
+                        <Border Classes="mark" />
+                        <TextBlock Classes="label" Text="{Binding Root.Bench.ThisRunLegend, Source={x:Static l10n:Strings.Instance}}" />
+                        <Border Classes="mark other" Margin="10,0,0,0" />
+                        <TextBlock Classes="label num" Text="{Binding OtherLegend}" MaxWidth="180" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+                <ctrl:LineChart Height="210" Points="{Binding LatencyTimeline}" Reference="{Binding OtherLatencyTimeline}" ReferenceName="{Binding OtherLegend}" Span="{Binding DurationSeconds}" IsVisible="{Binding HasLatency}"
+                                Unit="{Binding Root.Common.MillisecondsShort, Source={x:Static l10n:Strings.Instance}}" ShowTimeLabels="False" Margin="0,0,0,14"
+                                AutomationProperties.Name="{Binding Root.TestRun.LatencyChart, Source={x:Static l10n:Strings.Instance}}" />
+                <TextBlock Classes="sechead" Text="{Binding Root.TestRun.ThroughputChart, Source={x:Static l10n:Strings.Instance}}" Margin="0,0,0,6" />
+                <ctrl:LineChart Height="150" Points="{Binding RpsTimeline}" Reference="{Binding OtherRpsTimeline}" ReferenceName="{Binding OtherLegend}" Span="{Binding DurationSeconds}"
+                                Unit="{Binding Root.Common.Rps, Source={x:Static l10n:Strings.Instance}}"
+                                AutomationProperties.Name="{Binding Root.TestRun.ThroughputChart, Source={x:Static l10n:Strings.Instance}}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Root.Bench.NoTimeline, Source={x:Static l10n:Strings.Instance}}" IsVisible="{Binding TimelineLost}" TextWrapping="Wrap"
+                       FontSize="12" Foreground="{DynamicResource TextDim}" Margin="0,12,0,0" />
+
+            <!-- Коды ответов -->
+            <TextBlock Classes="sechead" Text="{Binding Root.Report.ResponseCodes, Source={x:Static l10n:Strings.Instance}}" Margin="0,24,0,8" />
+            <StackPanel HorizontalAlignment="Left" Width="420">
+                <Border Padding="0,0,0,6" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,90,80">
+                        <TextBlock Grid.Column="0" Classes="label" Text="{Binding Root.Report.Code, Source={x:Static l10n:Strings.Instance}}" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Root.Bench.Requests, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="2" Classes="label" Text="{Binding Root.Bench.Share, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                    </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding StatusRows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="rep:StatusRow">
+                            <Border Padding="0,7" BorderBrush="{DynamicResource GridLine}" BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="*,90,80">
+                                    <TextBlock Grid.Column="0" Classes="body num" Classes.bad="{Binding IsError}" Text="{Binding CodeLabel}" />
+                                    <TextBlock Grid.Column="1" Classes="body num" HorizontalAlignment="Right" Text="{Binding CountText}" />
+                                    <TextBlock Grid.Column="2" Classes="body num" HorizontalAlignment="Right" Text="{Binding PctText}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Запросы без ответа: причина, подсказка, точный текст -->
+            <StackPanel IsVisible="{Binding HasErrorRows}">
+                <TextBlock Classes="sechead" Text="{Binding Root.Report.ErrorsSection, Source={x:Static l10n:Strings.Instance}}" Margin="0,24,0,8" />
+                <Border Padding="0,0,0,6" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,90,80">
+                        <TextBlock Grid.Column="0" Classes="label" Text="{Binding Root.Report.Reason, Source={x:Static l10n:Strings.Instance}}" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Root.Bench.Requests, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="2" Classes="label" Text="{Binding Root.Bench.Share, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
+                    </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding ErrorRows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ErrorRow">
+                            <Border Padding="0,8" BorderBrush="{DynamicResource GridLine}" BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="*,90,80">
+                                    <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,16,0">
+                                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Foreground="{DynamicResource Error}" />
+                                        <TextBlock Text="{Binding Hint}" FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextMid}" />
+                                        <SelectableTextBlock Classes="mono" Text="{Binding Message}" FontSize="11"
+                                                             TextWrapping="Wrap" Foreground="{DynamicResource TextDim}"
+                                                             IsVisible="{Binding HasMessage}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Classes="body num" HorizontalAlignment="Right" Text="{Binding CountText}" />
+                                    <TextBlock Grid.Column="2" Classes="body num" HorizontalAlignment="Right" Text="{Binding PctText}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
 
             <!-- Распределение задержек -->
-            <TextBlock Classes="sechead" Text="{Binding Root.Report.LatencyDistribution, Source={x:Static l10n:Strings.Instance}}" Margin="0,0,0,14"
-                       IsVisible="{Binding HasLatency}" />
-            <Border Background="{DynamicResource BgCard}" CornerRadius="8" Padding="22,20"
-                    IsVisible="{Binding HasLatency}">
+            <StackPanel IsVisible="{Binding HasLatency}" Margin="0,24,0,0">
+                <TextBlock Classes="sechead" Text="{Binding Root.Report.LatencyDistribution, Source={x:Static l10n:Strings.Instance}}" Margin="0,0,0,8" />
                 <ItemsControl ItemsSource="{Binding LatencyRows}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:LatencyRow">
-                            <ctrl:LatencyBar Margin="0,6"
-                                             Label="{Binding Label}"
-                                             Percentage="{Binding Percentage}"
+                            <ctrl:LatencyBar Margin="0,4" Label="{Binding Label}" Percentage="{Binding Percentage}"
                                              Display="{Binding Display}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-            </Border>
-
-            <!-- Коды ответов -->
-            <TextBlock Classes="sechead" Text="{Binding Root.Report.ResponseCodes, Source={x:Static l10n:Strings.Instance}}" Margin="0,26,0,14" />
-            <Border Background="{DynamicResource BgCard}" CornerRadius="8" ClipToBounds="True">
-                <StackPanel>
-                    <Border Background="{DynamicResource BgPanel}" Padding="18,12"
-                            BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
-                        <Grid ColumnDefinitions="19,70,*,70">
-                            <TextBlock Grid.Column="1" Classes="label" Text="{Binding Root.Report.Code, Source={x:Static l10n:Strings.Instance}}" />
-                            <TextBlock Grid.Column="2" Classes="label" Text="{Binding Root.Report.Count, Source={x:Static l10n:Strings.Instance}}" />
-                            <TextBlock Grid.Column="3" Classes="label" Text="{Binding Root.Common.Percent, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
-                        </Grid>
-                    </Border>
-                    <ItemsControl ItemsSource="{Binding StatusRows}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:StatusRow">
-                                <Border Padding="18,12" BorderBrush="{DynamicResource Border}"
-                                        BorderThickness="0,0,0,1">
-                                    <Grid ColumnDefinitions="19,70,*,70">
-                                        <Ellipse Grid.Column="0" Width="7" Height="7"
-                                                 HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                 Classes.success="{Binding IsSuccess}"
-                                                 Classes.info="{Binding IsInfo}"
-                                                 Classes.warn="{Binding IsWarn}"
-                                                 Classes.error="{Binding IsError}" />
-                                        <TextBlock Grid.Column="1" Classes="mono" FontWeight="Bold"
-                                                   Text="{Binding CodeLabel}"
-                                                   Classes.success="{Binding IsSuccess}"
-                                                   Classes.info="{Binding IsInfo}"
-                                                   Classes.warn="{Binding IsWarn}"
-                                                   Classes.error="{Binding IsError}" />
-                                        <TextBlock Grid.Column="2" Classes="mono"
-                                                   Foreground="{DynamicResource Text}"
-                                                   Text="{Binding CountText}" />
-                                        <TextBlock Grid.Column="3" Classes="mono"
-                                                   Foreground="{DynamicResource TextMid}"
-                                                   HorizontalAlignment="Right">
-                                            <Run Text="{Binding PctText}" /><Run Text="{Binding Root.Common.Percent, Source={x:Static l10n:Strings.Instance}}" />
-                                        </TextBlock>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-
-            <!-- Запросы без ответа: причина, подсказка, точный текст -->
-            <StackPanel IsVisible="{Binding HasErrorRows}">
-                <TextBlock Classes="sechead" Text="{Binding Root.Report.ErrorsSection, Source={x:Static l10n:Strings.Instance}}" Margin="0,26,0,14" />
-                <Border Background="{DynamicResource BgCard}" CornerRadius="8" ClipToBounds="True">
-                    <StackPanel>
-                        <Border Background="{DynamicResource BgPanel}" Padding="18,12"
-                                BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
-                            <Grid ColumnDefinitions="*,90,70">
-                                <TextBlock Grid.Column="0" Classes="label" Text="{Binding Root.Report.Reason, Source={x:Static l10n:Strings.Instance}}" />
-                                <TextBlock Grid.Column="1" Classes="label" Text="{Binding Root.Report.Count, Source={x:Static l10n:Strings.Instance}}" />
-                                <TextBlock Grid.Column="2" Classes="label" Text="{Binding Root.Common.Percent, Source={x:Static l10n:Strings.Instance}}" HorizontalAlignment="Right" />
-                            </Grid>
-                        </Border>
-                        <ItemsControl ItemsSource="{Binding ErrorRows}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ErrorRow">
-                                    <Border Padding="18,12" BorderBrush="{DynamicResource Border}"
-                                            BorderThickness="0,0,0,1">
-                                        <Grid ColumnDefinitions="*,90,70">
-                                            <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,16,0">
-                                                <TextBlock Text="{Binding Label}" FontWeight="Bold"
-                                                           Foreground="{DynamicResource Error}" />
-                                                <TextBlock Text="{Binding Hint}" FontSize="12" TextWrapping="Wrap"
-                                                           Foreground="{DynamicResource TextMid}" />
-                                                <SelectableTextBlock Classes="mono" Text="{Binding Message}" FontSize="11"
-                                                                     TextWrapping="Wrap" Foreground="{DynamicResource TextDim}"
-                                                                     IsVisible="{Binding HasMessage}" />
-                                            </StackPanel>
-                                            <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Top"
-                                                       Foreground="{DynamicResource Text}" Text="{Binding CountText}" />
-                                            <TextBlock Grid.Column="2" Classes="mono" VerticalAlignment="Top"
-                                                       Foreground="{DynamicResource TextMid}" HorizontalAlignment="Right">
-                                                <Run Text="{Binding PctText}" /><Run Text="{Binding Root.Common.Percent, Source={x:Static l10n:Strings.Instance}}" />
-                                            </TextBlock>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-
-            <!-- Задержка во времени -->
-            <StackPanel IsVisible="{Binding HasTimeline}">
-                <TextBlock Classes="sechead" Text="{Binding Root.Report.LatencyTimeline, Source={x:Static l10n:Strings.Instance}}" Margin="0,26,0,14" />
-                <Border Background="{DynamicResource BgCard}" CornerRadius="8" Padding="18">
-                    <ctrl:LineChart Height="140" Points="{Binding LatencyTimeline}"
-                                    Stroke="{DynamicResource Latency}" />
-                </Border>
             </StackPanel>
 
         </StackPanel>
