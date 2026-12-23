@@ -133,7 +133,7 @@ Fastlane не умеет (или API не даёт) — сделать рука�
 новую версию в фоне и ставит её после выхода. Черновики и пре-релизы обновлением не считаются.
 
 macOS-сборку (.app с Info.plist и иконкой из каталога ассетов `NetBench.Desktop/macOS/`) делает голова
-`net11.0-macos` — ей нужен workload macos, совпадающий с Xcode (27.2), минимальная macOS — 14.0. vpk подписывает
+`net11.0-macos` — ей нужен workload macos, совпадающий с Xcode (27.3), минимальная macOS — 14.0. vpk подписывает
 её Developer ID с hardened runtime (`macOS/DeveloperId.entitlements` пустой: AOT не нужен JIT) и нотаризует.
 Native AOT локально: Windows — Visual Studio с «Desktop development with C++», Linux — `clang` и `zlib1g-dev`.
 Иконки desktop — `scripts/generate_icons.py` (`Assets/netbench.ico`, `Packaging/netbench.png`, `macOS/Assets.xcassets`).

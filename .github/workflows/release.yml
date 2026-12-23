@@ -52,7 +52,7 @@ jobs:
       # Linux — на 22.04 (glibc 2.35): нативный бинарник берёт версии символов glibc сборочной машины,
       # и собранный на 22.04 запускается на Ubuntu 22.04+, Debian 12+, Fedora 36+.
       # arm64-раннеры (windows-11-arm, ubuntu-22.04-arm) бесплатны для публичных репозиториев.
-      # macOS — xcode-27: .app собирает net11.0-macos-голова (workload macos ↔ Xcode 27.2);
+      # macOS — xcode-27: .app собирает net11.0-macos-голова (workload macos ↔ Xcode 27.3);
       # osx-x64 на Apple Silicon — кросс-компиляцией. Ручной запуск может пересобрать часть RID (desktop_rids).
       - name: Desktop matrix
         id: desktop
@@ -132,9 +132,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # iOS-workload .NET 11 собран под Xcode 27.2; на образе по умолчанию более ранний.
-      - name: Select Xcode 27.2
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      # iOS-workload .NET 11 собран под Xcode 27.3; на образе по умолчанию более ранний.
+      - name: Select Xcode 27.3
+        run: sudo xcode-select -s /Applications/Xcode_27.3.app
 
       - name: Check secrets
         run: |
@@ -183,8 +183,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode 27.2
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Select Xcode 27.3
+        run: sudo xcode-select -s /Applications/Xcode_27.3.app
 
       - name: Check secrets
         run: |
@@ -287,10 +287,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang zlib1g-dev
 
-      - name: Xcode 27.2 and macos workload
+      - name: Xcode 27.3 and macos workload
         if: runner.os == 'macOS'
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
+          sudo xcode-select -s /Applications/Xcode_27.3.app
           dotnet workload install macos
 
       # Подпись Developer ID и нотаризация: p12 с «Developer ID Application» (и, если есть, «Developer ID

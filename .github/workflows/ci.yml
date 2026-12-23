@@ -90,9 +90,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # iOS-workload .NET 11 собран под Xcode 27.2; на образе по умолчанию более ранний.
-      - name: Select Xcode 27.2
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      # iOS-workload .NET 11 собран под Xcode 27.3; на образе по умолчанию более ранний.
+      - name: Select Xcode 27.3
+        run: sudo xcode-select -s /Applications/Xcode_27.3.app
 
       - uses: actions/setup-dotnet@v4
         with:
