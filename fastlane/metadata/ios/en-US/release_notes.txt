@@ -1,3 +1,5 @@
+Fixed: the Back button could crash or close the app.
+
 A scenario now lives on one screen: the request, the live run, the result and past runs.
 • Baseline: mark a run, and the app tells you what got worse in the next ones.
 • “Check” sends one request without load.

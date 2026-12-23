@@ -4,6 +4,10 @@ Newest first. One line per user-visible change. On release the version section b
 notes and the desktop update notes (`scripts/release-notes.sh`); store "What's new" texts are written
 separately per language in `fastlane/metadata/ios/*/release_notes.txt`.
 
+## v1.3.1
+- Android: tapping "Back" in the app bar no longer crashes or closes the app when the finger slides a little.
+- Android: opening the app from Google Play and then from its icon no longer leaves a second, frozen copy behind.
+
 ## v1.3.0
 - Mobile: a scenario is one screen — its request on top, then the live run and the result in the same place, then its
   past runs. The separate monitor and result screens, the quick test and the scenario editor form are gone.

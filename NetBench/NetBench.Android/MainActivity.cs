@@ -11,12 +11,14 @@ namespace NetBench.Android;
 // в голове не нужно. Только портрет: вёрстка экранов рассчитана на телефон в вертикальной ориентации.
 // Изменения конфигурации (тема, язык, масштаб шрифта, клавиатура) хост обрабатывает сам, без пересоздания Activity —
 // набор как в шаблоне Flutter.
+// SingleTop — тоже оттуда: запуск из Google Play и с иконки иначе даёт две Activity, а фреймворк один на процесс.
 [Activity(
     Label = "NetBench",
     Theme = "@style/MyTheme.NoActionBar",
     Icon = "@mipmap/ic_launcher",
     RoundIcon = "@mipmap/ic_launcher_round",
     MainLauncher = true,
+    LaunchMode = LaunchMode.SingleTop,
     ScreenOrientation = ScreenOrientation.Portrait,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard
                            | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.Locale
