@@ -23,7 +23,7 @@ public sealed class ToolButton(Widget icon, Action onPressed, string tooltip, do
             tooltip: tooltip,
             style: IconButton.StyleFrom(
                 backgroundColor: palette.BgCard,
-                shape: BorderRadius.Circular(radius),
+                shape: new RoundedRectangleBorder(borderRadius: BorderRadius.Circular(radius)),
                 fixedSize: new Plumix.UI.Size(size, size),
                 minimumSize: new Plumix.UI.Size(size, size),
                 padding: EdgeInsets.Zero));

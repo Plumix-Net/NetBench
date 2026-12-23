@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <!-- Всё, кроме desktop-половины (корневой виджет ставит ShotSession) -->
+    <Compile Include="..\NetBench.Mobile.Tests\Infrastructure\SemanticsNodeExtensions.cs" />
     <Compile Include="$(AppSource)**\*.cs"
              Exclude="$(AppSource)bin\**;$(AppSource)obj\**;$(AppSource)Desktop\**;$(AppSource)Features\**\Presentation\Desktop\**"
              LinkBase="App" />
