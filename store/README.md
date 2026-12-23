@@ -1,6 +1,6 @@
 # Релиз: App Store, Google Play и desktop
 
-Актуально на 2026-11-21 (1.0.1). Здесь — как устроен релиз, какие ключи нужны и что остаётся
+Актуально на 2026-12-23 (1.2.0). Здесь — как устроен релиз, какие ключи нужны и что остаётся
 сделать руками в консолях сторов. Исходные тексты витрины (копирайт) — в umbrella-репо:
 `docs/marketing/netbench-store-listing.md`; то, что реально выгружается, — в `fastlane/metadata`.
 
@@ -169,7 +169,7 @@ Native AOT локально: Windows — Visual Studio с «Desktop development 
 на Mac он ближе всего к iOS (CI-джоба `screenshots` на Linux — проверка сценариев, её кадры не выгружаются).
 
 `NetBench.Screenshots.Desktop` — настоящее desktop-окно 1100×688 (×2) на тех же демо-данных во временном каталоге
-(`DesktopStorage`) с живым прогоном через `DemoTarget`: прогон → отчёт → сравнение сценариев → редактор, тёмная и
+(`DesktopStorage`) с живым прогоном через `DemoTarget`: прогон → отчёт → сравнение с эталоном → редактор, тёмная и
 светлая темы, в рамке окна macOS → `fastlane/screenshots/macos/<язык>/` 2880×1800. Подписи — `MacListing` в его
 `Program.cs`, рамка — `MacFrame.cs`.
 

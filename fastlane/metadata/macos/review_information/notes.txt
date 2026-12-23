@@ -4,4 +4,4 @@ Safeguards against misuse: before the first run the app asks the user to confirm
 
 Plain http:// targets are allowed because developers test local and staging servers (for example http://192.168.1.10:8080); NSLocalNetworkUsageDescription covers targets on the local network. The app never loads web content and only contacts the addresses the user typed.
 
-How to test: click "+ Create first scenario", enter https://httpbin.org/get (or any server you control) as the Target URL, keep 10 users / 30 s, click Save, then click "Run". Confirm the "Test only your own servers" dialog. The report opens when the run finishes; "Export HTML", "Export CSV" and "Export JSON" save it through the Save dialog.
+How to test: enter https://httpbin.org/get (or any server you control) in the URL field, set Users to 10 and Duration to 30 s, then click "Run" (no need to save a scenario). Confirm the "Test only your own servers" dialog. The report appears on the same screen when the run finishes; "Export" at the top right (HTML, CSV, JSON) saves it through the Save dialog.

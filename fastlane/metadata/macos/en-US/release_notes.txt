@@ -1,1 +1,9 @@
-First Mac App Store release.
+NetBench for Mac is redesigned.
+
+• One screen per scenario: address and load on top, the result below, all its runs on the right
+• Set a run as the baseline — every new run is compared with it: a one-line verdict, the difference per metric and the baseline's curve on the charts. Any two runs can be compared too
+• If the conditions of two runs differ, NetBench lists what differed instead of judging the numbers
+• Request headers and body for every step, HEAD and OPTIONS, and Check — each step sent once, without load
+• New test (⌘N) runs without saving a scenario
+• Charts with axes, a grid and the value under the pointer, in a new light and dark look
+• Unsaved edits, a run in progress and deleting a scenario now ask first
