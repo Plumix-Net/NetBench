@@ -1,1 +1,7 @@
-A run you stop is now marked as stopped, with the time it actually ran (“2.0 of 20 s”), in the result and in shared reports. Stopping a run right after its start no longer loses its report. The app is updated to the stable version of Plumix, its UI framework.
+A scenario now lives on one screen: the request, the live run, the result and past runs.
+• Baseline: mark a run, and the app tells you what got worse in the next ones.
+• “Check” sends one request without load.
+• Request headers and body.
+• Run a test without naming it, save it later.
+• See why the server did not answer or why a run stopped.
+• New look in light and dark themes, large system fonts supported.

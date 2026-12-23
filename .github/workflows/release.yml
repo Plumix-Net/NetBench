@@ -15,7 +15,11 @@ on:
         type: boolean
         default: true
       android:
-        description: Android → Play internal + Play listing
+        description: Android → Play internal
+        type: boolean
+        default: true
+      android_listing:
+        description: Play listing and screenshots too (public at once, for the version already in production)
         type: boolean
         default: true
       desktop:
@@ -250,7 +254,9 @@ jobs:
       - name: AAB → Play internal testing
         run: bundle exec fastlane android internal
 
+      # Листинг один на все треки: новые тексты и кадры сразу видны тем, кому доступна прошлая версия.
       - name: Listing and screenshots → Google Play
+        if: github.event_name == 'push' || inputs.android_listing
         run: bundle exec fastlane android metadata
 
       - uses: actions/upload-artifact@v4
