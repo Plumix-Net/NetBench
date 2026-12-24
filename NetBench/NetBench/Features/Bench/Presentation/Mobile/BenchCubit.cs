@@ -156,10 +156,11 @@ public sealed class BenchCubit : Cubit<BenchState>
     public void Update(LoadScenario scenario, bool isSaved) =>
         Emit(State with { Scenario = scenario, IsSaved = isSaved });
 
-    public override void Close()
+    public override Task CloseAsync()
     {
-        _run?.Cancellation.Cancel();
-        base.Close();
+        // Без await между ними: кубит закрыт сразу, а не после обработчиков отмены
+        var cancelled = _run?.Cancellation.CancelAsync() ?? Task.CompletedTask;
+        return Task.WhenAll(cancelled, base.CloseAsync());
     }
 
     private sealed class ActiveRun(LoadEngine engine, CancellationTokenSource cancellation)

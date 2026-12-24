@@ -19,7 +19,7 @@ public static class RunConsent
     /// <returns><c>true</c>, если прогон можно начинать.</returns>
     public static async Task<bool> EnsureAsync(BuildContext context, LoadScenario scenario)
     {
-        var store = RepositoryProvider<IAppSettingsStore>.ReadOf(context);
+        var store = RepositoryProvider<IAppSettingsStore>.Of(context);
         if (store.Current.OwnTargetsConfirmed)
             return true;
 

@@ -4,13 +4,13 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <AvaloniaVersion>12.1.4</AvaloniaVersion>
     <!-- Пакеты Plumix носят версию портируемого upstream (Plumix/docs/VERSIONING.md): Plumix и хосты — Flutter,
-         Plumix.Material — material_ui, Plumix.Bloc — flutter_bloc (тянет Plumix.Bloc.Core — bloc), Plumix.Slang —
-         slang_flutter; -preview.N до полного паритета. Проверка непубликованного Plumix:
+         Plumix.Material — material_ui, Plumix.Bloc — flutter_bloc (тянет Plumix.Bloc.Core и Plumix.Provider), Plumix.Slang —
+         slang_flutter; -preview.N до полного паритета, -rc.N — паритет есть, идёт обкатка. Проверка непубликованного Plumix:
          -p:PlumixVersion=<версия из локального фида> -p:RestoreAdditionalProjectSources=<фид>. -->
     <PlumixVersion>3.47.0.2</PlumixVersion>
     <PlumixMaterialVersion>1.11.1</PlumixMaterialVersion>
-    <PlumixBlocVersion>9.1.1-preview.2</PlumixBlocVersion>
-    <PlumixSlangVersion>4.19.0-preview.2</PlumixSlangVersion>
+    <PlumixBlocVersion>9.1.1-rc.1</PlumixBlocVersion>
+    <PlumixSlangVersion>4.19.0-rc.1</PlumixSlangVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- Avalonia packages -->

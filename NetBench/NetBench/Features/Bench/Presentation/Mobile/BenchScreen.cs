@@ -29,8 +29,8 @@ public sealed class BenchScreen(LoadScenario scenario, bool isSaved, bool autoRu
             var cubit = new BenchCubit(
                 scenario,
                 isSaved,
-                RepositoryProvider<IReportStore>.ReadOf(providerContext),
-                RepositoryProvider<IBaselineStore>.ReadOf(providerContext));
+                RepositoryProvider<IReportStore>.Of(providerContext),
+                RepositoryProvider<IBaselineStore>.Of(providerContext));
             if (autoRun)
                 cubit.Start();
             return cubit;

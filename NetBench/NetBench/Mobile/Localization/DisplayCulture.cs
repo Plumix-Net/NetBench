@@ -10,5 +10,5 @@ public static class DisplayCulture
     /// не годится: на устройстве с неподдерживаемым языком (hr-HR) строки уходят в базовую
     /// культуру, а дата рисовалась бы по-хорватски посреди русского текста.
     /// </summary>
-    public static CultureInfo Current => LocaleSettings<Strings>.Resolve(CultureInfo.CurrentUICulture);
+    public static CultureInfo Current => LocaleSettings<Strings>.CurrentCulture;
 }

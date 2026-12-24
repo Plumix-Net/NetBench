@@ -26,7 +26,7 @@ internal sealed class RunSessionGuardState : State<RunSessionGuard>, IDisposable
     {
         base.InitState();
 
-        _platform = RepositoryProvider<IPlatformServices>.ReadOf(Context);
+        _platform = RepositoryProvider<IPlatformServices>.Of(Context);
         _platform.SetKeepScreenOn(true);
 
         var cubit = Context.Read<BenchCubit>();

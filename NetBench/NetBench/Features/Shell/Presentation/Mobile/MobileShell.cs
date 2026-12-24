@@ -1,4 +1,3 @@
-using System.Globalization;
 using NetBench.Features.Report.Data;
 using NetBench.Features.Report.Domain;
 using NetBench.Features.Scenarios.Data;
@@ -113,9 +112,9 @@ internal sealed class MobileShellState : State<MobileShell>
                                 create: static providerContext =>
                                 {
                                     var cubit = new ScenarioListCubit(
-                                        RepositoryProvider<IScenarioRepository>.ReadOf(providerContext),
-                                        RepositoryProvider<IReportStore>.ReadOf(providerContext),
-                                        RepositoryProvider<IBaselineStore>.ReadOf(providerContext));
+                                        RepositoryProvider<IScenarioRepository>.Of(providerContext),
+                                        RepositoryProvider<IReportStore>.Of(providerContext),
+                                        RepositoryProvider<IBaselineStore>.Of(providerContext));
                                     _ = cubit.LoadAsync();
                                     return cubit;
                                 },
@@ -127,26 +126,18 @@ internal sealed class MobileShellState : State<MobileShell>
     /// <summary>
     /// MaterialApp получает язык из Slang — иначе системные строки Material (заголовок
     /// «Лицензии», подписи диалогов) остаются английскими при русском интерфейсе.
-    /// CultureOf подписывает на смену языка: MaterialApp перестроится вместе с остальным.
+    /// TranslationProvider.Of подписывает на смену языка: MaterialApp перестроится вместе с остальным.
     /// </summary>
     private static MaterialApp BuildApp(BuildContext context, NetBenchPalette palette)
     {
-        var culture = Translations<Strings>.CultureOf(context);
-
         return new MaterialApp(
             onGenerateTitle: static titleContext => Translations<Strings>.Of(titleContext).App.Title,
             theme: NetBenchTheme.CreateThemeData(palette),
             debugShowCheckedModeBanner: false,
-            locale: ToLocale(culture),
-            supportedLocales: [.. LocaleSettings<Strings>.SupportedCultures.Select(ToLocale)],
+            locale: TranslationProvider<Strings>.Of(context).Locale,
+            supportedLocales: LocaleSettings<Strings>.SupportedLocales,
             localizationsDelegates: GlobalMaterialLocalizations.Delegates,
             home: new ScenarioListScreen());
-    }
-
-    private static Locale ToLocale(CultureInfo culture)
-    {
-        var parts = culture.Name.Split('-');
-        return new Locale(parts[0], parts.Length > 1 ? parts[^1] : null);
     }
 
     /// <summary>

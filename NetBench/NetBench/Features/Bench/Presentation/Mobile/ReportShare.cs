@@ -20,7 +20,7 @@ internal static class ReportShare
     {
         // Всё из контекста — до await: пока открыта шторка, экран мог смениться.
         var strings = Translations<Strings>.ReadOf(context);
-        var sharer = RepositoryProvider<IReportSharer>.ReadOf(context);
+        var sharer = RepositoryProvider<IReportSharer>.Of(context);
         var messenger = ScaffoldMessenger.Of(context);
         var name = strings.DisplayNameOf(context.Read<BenchCubit>().State.Scenario);
 

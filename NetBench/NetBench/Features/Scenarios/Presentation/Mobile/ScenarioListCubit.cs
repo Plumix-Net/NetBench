@@ -112,10 +112,10 @@ public sealed class ScenarioListCubit : Cubit<ScenarioListState>
         return true;
     }
 
-    public override void Close()
+    public override Task CloseAsync()
     {
         _reports.Changed -= OnReportsChanged;
-        base.Close();
+        return base.CloseAsync();
     }
 
     // Отчёт сохраняется на UI-потоке (см. BenchCubit), но не полагаемся на это

@@ -51,7 +51,7 @@ public sealed class AboutScreen : StatelessWidget
 
     private static async Task OpenAsync(BuildContext context, Uri uri)
     {
-        var platform = RepositoryProvider<IPlatformServices>.ReadOf(context);
+        var platform = RepositoryProvider<IPlatformServices>.Of(context);
         var messenger = ScaffoldMessenger.Of(context);
         var strings = Translations<Strings>.ReadOf(context);
 
