@@ -74,7 +74,7 @@ dotnet build NetBench/NetBench.Android/NetBench.Android.csproj      # full APK
 - **Desktop** — Windows (`Setup.exe`), macOS (`.app`, Apple Silicon and Intel) and Linux (`AppImage`) on
   [GitHub Releases](https://github.com/Plumix-Net/NetBench/releases); installed copies update themselves.
 - **iPhone** — [App Store](https://apps.apple.com/app/id6826672326).
-- **Android** — Google Play (in closed testing; public listing coming).
+- **Android** — [Google Play](https://play.google.com/store/apps/details?id=net.plumix.netbench).
 
 Releases are cut by pushing a `vX.Y.Z` tag: CI builds every platform and uploads to TestFlight, Play internal
 testing and a draft GitHub Release with fastlane and Velopack — see [store/README.md](store/README.md).

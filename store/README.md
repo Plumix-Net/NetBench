@@ -39,8 +39,7 @@ scripts/pack-mac-appstore.sh   универсальный .pkg для Mac App St
 6. На ревью: `bundle exec fastlane ios submit` и `… mac submit` — последний обработанный билд версии, выпуск
    автоматически после одобрения (или руками в App Store Connect: билд у версии и «Add for Review»). В Play —
    продвинуть релиз из internal (`upload_to_play_store track:internal track_promote_to:alpha version_code:N`
-   с `skip_upload_*`); production закрыт, пока Play не выдал аккаунту доступ после закрытого теста
-   (API отвечает «Precondition check failed»). На GitHub — опубликовать черновик релиза (`gh release edit vX.Y.Z
+   с `skip_upload_*`), затем в production. На GitHub — опубликовать черновик релиза (`gh release edit vX.Y.Z
    --draft=false`; после публикации установленные desktop-копии обновятся сами).
 
 Build number считает fastlane: следующий после последнего в TestFlight / максимального versionCode

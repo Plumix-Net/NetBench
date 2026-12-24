@@ -67,8 +67,8 @@ NetBench/
 │   │   │   ├── Domain/        #   RequestResult (struct!), TestRunStats, StatisticsAggregator (HDR Histogram)
 │   │   │   ├── Data/          #   LoadEngine: HttpClient + Channel<RequestResult> pipeline
 │   │   │   └── Presentation/Desktop/
-│   │   ├── Report/Presentation/Desktop/
-│   │   ├── Bench/Presentation/Desktop/           # «Стенд» — экран сценария: шапка, запрос, результат, прогоны
+│   │   ├── Report/            #   Domain: RunComparison, RunHistory, ChartScale; Data: тексты отчёта, сравнения и экспорт
+│   │   ├── Bench/Presentation/{Desktop,Mobile}   # «Стенд» — экран сценария: запрос, прогон или результат, прогоны
 │   │   └── Shell/Presentation/{Desktop,Mobile}   # Mobile: MobileShell — мобильный composition root
 │   ├── Desktop/               # внефичевое desktop: App, ViewLocator, Views (MainMenu — меню macOS и
 │   │                          #   сочетания Ctrl на Win/Linux, AboutWindow), Composition (Pure.DI),
@@ -111,7 +111,14 @@ e2e/                           # (в корне репозитория) Maestro-
   страницы, других страниц нет. Новый тест — `ScenarioViewModel` с `IsSaved = false`: в
   репозиторий попадает, только когда его сохранят, запускать можно и так. Конец прогона — событие
   `TestRunViewModel.Completed`, к этому моменту отчёт уже в истории.
-- **Сравнение (desktop):** отчёт сравнивается с любым прогоном из `CompareOptions`, сам — только полный с эталоном.
+- **«Стенд» (mobile):** тоже один экран — `BenchScreen` (`BenchCubit`): идущий прогон (`LiveRunView`) и отчёт
+  (`ResultView`) сменяют друг друга на месте, отдельных экранов нет. Тап по сценарию открывает его и никогда не
+  запускает нагрузку. Форма запроса — `RequestFormScreen` (новый тест, он же первый экран пустого приложения, и правка),
+  заголовки и тело — `PayloadScreen`. Несохранённый тест — сценарий с `IsQuickTest`, он живёт, пока в истории есть его
+  прогоны; имя получает при «Сохранить как сценарий» (Id тот же — прогоны остаются с ним). Сценарий с несколькими
+  шагами на мобиле запускается, но шаги правятся только на desktop.
+- **Сравнение (обе платформы):** на desktop отчёт сравнивается с любым прогоном из `CompareOptions`, на мобиле — только
+  с эталоном; сам — только полный с эталоном. Тексты — `ComparisonText`, `ReportFormatting`, `SettingsText` (Report/Data).
   Что считать заметной разницей и чем отличались условия — `RunComparison` (Report/Domain, с тестами): при разных
   условиях разницу показываем, но не оцениваем. Эталон (`IBaselineStore`, `baselines.json`) хранится отдельно от
   истории и вместе с хроникой; строки «Прогонов» и список сравнения берутся из `RunHistory`.
@@ -121,6 +128,15 @@ e2e/                           # (в корне репозитория) Maestro-
 - **Тема (desktop):** цвета — только токены `Desktop/Themes/Colors.axaml`. Интерфейс нейтральный: `Data` — данные прогона,
   `Error` — ошибки и потеря данных, других смысловых цветов нет. Подписи — обычным регистром, без карточек; моноширинный
   шрифт (`mono`) — только для адресов, числам — класс `num`. Расчёты графика (шкалы, прореживание) — в `ChartScale`, с тестами.
+- **Тема (mobile):** те же правила — цвета только из `NetBenchTheme` (`Data`, `Reference`, `Error` — единственные смысловые),
+  текст — `NetBenchText.{Ui,Number,Address}`. Каркас экрана (верхняя и нижняя панели, прокрутка) — `Mobile/Controls/ScreenLayout`,
+  диалоги и шторки — `AppDialog` и `BottomSheets`. Крупный системный шрифт не должен резать подписи и главные кнопки.
+- **Локализация:** строки генерирует Slang.Net из `Localization/i18n/*.i18n.json`. На мобиле читать
+  их в виджетах только через `Translations<Strings>.Of(context)` (в обработчиках — `ReadOf`):
+  подписка на `TranslationProvider<Strings>` из `MobileShell` — это то, что перестраивает дерево
+  при смене локали. Прямой `Strings.Instance.Root` в `Build` не перерисуется; он допустим вне
+  дерева (кубиты). Мост `Strings : ITranslations<Strings>` — в `Mobile/Localization/`,
+  чтобы desktop-таргет не тянул `Plumix.Slang`.
 - **Сериализация:** только source-generated `System.Text.Json` (`JsonSerializerContext`) — рефлексия ломает trimming на мобильных таргетах.
 - **Пакеты:** версии только в `Directory.Packages.props` (CPM), в csproj — `PackageReference` без `Version`. Все Avalonia-пакеты — строго `$(AvaloniaVersion)`.
 - **Общие настройки проектов** (Nullable, LangVersion и т.п.) — только в `Directory.Build.props`, не дублировать в csproj.
@@ -165,7 +181,7 @@ e2e/                           # (в корне репозитория) Maestro-
 - Код и комментарии — в стиле существующего кода; UI-тексты — через Slang в ru и en, базовая (запасная)
   культура — en-US.
 - **Мобильные лимиты:** прогон с телефона — не больше `MobileLoadLimits` (50 пользователей, 5 минут);
-  `MonitorScreen` применяет их к любому сценарию. Перед первым прогоном — `RunConsent` («только свои серверы»).
+  `BenchCubit` применяет их к любому сценарию. Перед первым прогоном — `RunConsent` (вопрос о разрешении владельца).
 - **Платформенное в мобиле** (share sheet, keep-screen-on, открытие ссылок) — через `IPlatformServices`:
   интерфейс в `Mobile/Platform`, реализации в `NetBench.Android`/`NetBench.iOS`, без `#if`.
 - CI (GitHub Actions): job `build-and-test` собирает Desktop (`-p:MobileTargets=false`) и гоняет оба тестовых проекта; job `build-mobile` ставит android workload и собирает Plumix-флейвор; `build-android-release` — подписанный (при наличии секретов) Release AAB; `build-ios` — iOS-голова под симулятор и macOS-голова desktop на macOS-раннере; `screenshots` — оба генератора скриншотов.
@@ -179,8 +195,7 @@ e2e/                           # (в корне репозитория) Maestro-
 - Тег `vX.Y.Z` (= `NetBenchVersion`) запускает `.github/workflows/release.yml`: fastlane выгружает IPA в TestFlight
   и AAB во внутреннее тестирование Play, тексты и скриншоты — в оба стора; desktop-установщики Windows/macOS/Linux
   (Native AOT + Velopack, `scripts/pack-desktop.sh`) — в черновик GitHub Release, универсальный .pkg — в
-  Mac App Store (`fastlane mac beta`). На ревью — `fastlane ios submit` / `mac submit`; Play production — вручную
-  (у аккаунта пока нет доступа к production).
+  Mac App Store (`fastlane mac beta`). На ревью — `fastlane ios submit` / `mac submit`.
 - Тексты витрины — `fastlane/metadata/{ios,macos,android}/<язык>/`; «Что нового» — только в
   `metadata/ios/*/release_notes.txt` (в Play копируется при выгрузке); заметки GitHub Release — раздел
   версии в `CHANGELOG.md`. Лимиты длины проверяет `bundle exec fastlane check`.
