@@ -87,5 +87,4 @@ testing and a draft GitHub Release with fastlane and Velopack — see [store/REA
 
 ## License
 
-[MIT](LICENSE). NetBench uses Plumix.Bloc and Plumix.Slang under the MIT option of their dual license,
-which applies to applications distributed under an OSI-approved license.
+[MIT](LICENSE).
