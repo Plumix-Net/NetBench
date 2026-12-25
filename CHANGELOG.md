@@ -4,6 +4,9 @@ Newest first. One line per user-visible change. On release the version section b
 notes and the desktop update notes (`scripts/release-notes.sh`); store "What's new" texts are written
 separately per language in `fastlane/metadata/ios/*/release_notes.txt`.
 
+## v1.3.2
+- Android 14: tapping "Back" in the app bar near the edge of the screen no longer closes the screen in slow motion.
+
 ## v1.3.1
 - Android: tapping "Back" in the app bar no longer crashes or closes the app when the finger slides a little.
 - Android: opening the app from Google Play and then from its icon no longer leaves a second, frozen copy behind.

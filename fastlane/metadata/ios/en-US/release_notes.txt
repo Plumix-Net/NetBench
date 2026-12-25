@@ -1,4 +1,4 @@
-Fixed: the Back button could crash or close the app.
+Fixed: the Back button sometimes closed a screen in slow motion.
 
 A scenario now lives on one screen: the request, the live run, the result and past runs.
 • Baseline: mark a run, and the app tells you what got worse in the next ones.
