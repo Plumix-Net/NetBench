@@ -14,6 +14,7 @@ using Plumix.Rendering;
 using Plumix.Slang;
 using Plumix.Widgets;
 using Xunit;
+using Window = Avalonia.Controls.Window;
 
 namespace NetBench.Mobile.Tests.Infrastructure;
 
