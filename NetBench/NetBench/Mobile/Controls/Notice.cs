@@ -32,6 +32,7 @@ public sealed class SectionTitle(string text) : StatelessWidget
 {
     public override Widget Build(BuildContext context) => new Semantics(
         header: true,
+        headingLevel: 2,
         child: new Text(
             text,
             style: NetBenchText.Ui(16, NetBenchTheme.PaletteOf(context).Text, Plumix.UI.FontWeight.W600)));

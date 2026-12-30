@@ -51,7 +51,9 @@ public sealed class LabeledField(
                         keyboardType: isUrl ? TextInputType.Url : maxLines > 1 ? TextInputType.Multiline : TextInputType.Text,
                         textInputAction: maxLines > 1 ? TextInputAction.Newline : action,
                         autocorrect: !code,
-                        enableSuggestions: !code,
+                        // Не enableSuggestions: false — на Android он включает клавиатуру для паролей, без «/».
+                        // Токены и адреса при этом не должны оседать в словаре клавиатуры
+                        enableIMEPersonalizedLearning: !code,
                         onSubmitted: onSubmitted,
                         cursorColor: palette.Text,
                         style: style,

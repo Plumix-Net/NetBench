@@ -71,6 +71,7 @@ public sealed class ScenarioListScreen : StatelessWidget
                 EdgeInsets.FromLTRB(0, state.Scenarios.Count > 0 ? 22 : 6, 0, 4),
                 new Semantics(
                     header: true,
+                    headingLevel: 2,
                     child: new Text(
                         strings.Mobile.NotSaved,
                         style: NetBenchText.Ui(15, palette.TextMid, FontWeight.W600)))));

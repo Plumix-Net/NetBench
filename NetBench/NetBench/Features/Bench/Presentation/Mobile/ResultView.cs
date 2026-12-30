@@ -80,6 +80,7 @@ internal sealed class ResultView(
                 // liveRegion: прогон закончился — скринридер прочтёт вывод сам, искать его на экране не нужно
                 new Semantics(
                     header: true,
+                    headingLevel: 2,
                     liveRegion: true,
                     child: new Text(
                         title,

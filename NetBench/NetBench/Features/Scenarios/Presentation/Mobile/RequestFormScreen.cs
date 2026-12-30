@@ -449,6 +449,7 @@ public sealed class FormHeader(string title, Action onCancel, Action? onDone) : 
                     // Место делит заголовок: крупный шрифт ужимает его, а не действия
                     new Expanded(new Semantics(
                         header: true,
+                        headingLevel: 1,
                         child: new FittedBox(
                             fit: BoxFit.ScaleDown,
                             child: new Text(title, style: NetBenchText.Ui(17, palette.Text, FontWeight.W600), maxLines: 1)))),

@@ -44,6 +44,7 @@ public static class ScreenLayout
             [
                 new Expanded(new Semantics(
                     header: true,
+                    headingLevel: 1,
                     child: new Text(
                         title,
                         style: NetBenchText.Ui(28, palette.Text, FontWeight.Bold),
@@ -72,6 +73,7 @@ public sealed class TopBar(string title, IReadOnlyList<Widget>? actions = null, 
                         tooltip: Translations<Strings>.Of(context).Mobile.Back),
                     new Expanded(new Semantics(
                         header: true,
+                        headingLevel: 1,
                         child: new Text(
                             title,
                             style: NetBenchText.Ui(18, palette.Text, FontWeight.W600),

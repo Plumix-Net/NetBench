@@ -29,6 +29,7 @@ public sealed class AppDialog(string title, string? text, IReadOnlyList<Widget> 
                     [
                         new Semantics(
                             header: true,
+                            headingLevel: 1,
                             child: new Text(title, style: NetBenchText.Ui(20, palette.Text, FontWeight.Bold, 1.25))),
                         .. text is null
                             ? Array.Empty<Widget>()

@@ -33,16 +33,21 @@ internal sealed class LiveRunView(LiveRun run) : StatelessWidget
                 [
                     new Semantics(
                         header: true,
+                        headingLevel: 2,
                         child: new Text(title, style: NetBenchText.Number(22, palette.Text, FontWeight.Bold))),
                     new SizedBox(height: 12),
-                    new LinearProgressIndicator(
-                        value: Math.Clamp(stats.Elapsed / duration, 0, 1),
-                        semanticsLabel: strings.Mobile.Progress,
-                        semanticsValue: strings.Bench.ElapsedValue(elapsed, total),
-                        minHeight: 4,
-                        color: palette.Data,
-                        backgroundColor: palette.Border,
-                        borderRadius: BorderRadius.Circular(2)),
+                    // Роль полосы на Android требует числа: текст TalkBack читает как «0.0», процент — как «32.0. 32».
+                    // Поэтому скринридер получает не полосу, а подпись со временем
+                    new Semantics(
+                        label: strings.Mobile.Progress,
+                        value: strings.Bench.ElapsedValue(elapsed, total),
+                        excludeSemantics: true,
+                        child: new LinearProgressIndicator(
+                            value: Math.Clamp(stats.Elapsed / duration, 0, 1),
+                            minHeight: 4,
+                            color: palette.Data,
+                            backgroundColor: palette.Border,
+                            borderRadius: BorderRadius.Circular(2))),
                     new SizedBox(height: 8),
                     new MetricRows(strings.Bench.Now, Lines(strings, stats, run.Baseline?.Summary), large: true),
                     .. stats.TopError is { } error

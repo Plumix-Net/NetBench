@@ -63,6 +63,7 @@ public static class BottomSheets
 
     public static Semantics Title(NetBenchPalette palette, string text, bool isError = false) => new(
         header: true,
+        headingLevel: 1,
         child: new Text(
             text,
             style: NetBenchText.Ui(20, isError ? palette.Error : palette.Text, FontWeight.Bold, 1.25)));

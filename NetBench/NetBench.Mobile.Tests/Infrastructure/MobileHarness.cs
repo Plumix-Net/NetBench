@@ -107,6 +107,22 @@ public sealed class MobileHarness : IDisposable
 
     public IEnumerable<SemanticsNode> Nodes() => Descendants(Root);
 
+    /// <summary>Виджеты дерева — для того, чего в семантике нет: например, настроек клавиатуры.</summary>
+    public IReadOnlyList<T> Widgets<T>()
+        where T : Widget
+    {
+        var found = new List<T>();
+        WidgetsBinding.Instance.RootElement?.VisitChildren(Visit);
+        return found;
+
+        void Visit(Element element)
+        {
+            if (element.Widget is T widget)
+                found.Add(widget);
+            element.VisitChildren(Visit);
+        }
+    }
+
     /// <summary>
     /// Узел с такой подписью или подсказкой (tooltip). Карточки сливают тексты потомков в одну
     /// многострочную подпись — совпадение с любой её строкой тоже считается.

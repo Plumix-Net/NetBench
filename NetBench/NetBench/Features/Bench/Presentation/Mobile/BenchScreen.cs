@@ -155,6 +155,7 @@ internal sealed class BenchBodyState : State<BenchBody>, IDisposable
                     [
                         new Semantics(
                             header: true,
+                            headingLevel: 2,
                             child: new Text(
                                 strings.Bench.NeverRunTitle,
                                 style: NetBenchText.Ui(22, palette.Text, FontWeight.Bold))),
