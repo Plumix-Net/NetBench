@@ -1,9 +1,4 @@
-Fixed: the Back button sometimes closed a screen in slow motion.
-
-A scenario now lives on one screen: the request, the live run, the result and past runs.
-• Baseline: mark a run, and the app tells you what got worse in the next ones.
-• “Check” sends one request without load.
-• Request headers and body.
-• Run a test without naming it, save it later.
-• See why the server did not answer or why a run stopped.
-• New look in light and dark themes, large system fonts supported.
+Better support for screen readers:
+• Screen titles and sections are headings, so you can jump between them.
+• Run progress is read as time, for example “12 of 30 s”.
+• The result is read out when a run ends.

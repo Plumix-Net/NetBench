@@ -4,7 +4,7 @@ Newest first. One line per user-visible change. On release the version section b
 notes and the desktop update notes (`scripts/release-notes.sh`); store "What's new" texts are written
 separately per language in `fastlane/metadata/ios/*/release_notes.txt`.
 
-## Unreleased
+## v1.3.3
 - iOS: VoiceOver recognises screen titles and sections as headings, so the rotor can jump between them.
 - Android: TalkBack reads how much of a run is done ("12 of 30 s") without a stray "0.0" in front.
 - Android: the TalkBack frame moves with the speech instead of staying on the first element.
